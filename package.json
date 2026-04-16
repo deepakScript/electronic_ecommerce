@@ -15,7 +15,9 @@
     "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "format": "turbo run format"
+    "format": "turbo run format",
+    "format:check": "turbo run format:check",
+    "type-check": "turbo run type-check"
   },
   "repository": {
     "type": "git",
