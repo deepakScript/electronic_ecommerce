@@ -17,7 +17,7 @@ const shutdown = async (signal: string) => {
 
   console.log(`\n📡 Received ${signal}. Shutting down gracefully...`);
 
-  // ⏱️ Force shutdown after timeout (VERY IMPORTANT)
+  // ⏱Force shutdown after timeout (VERY IMPORTANT)
   const forceTimeout = setTimeout(() => {
     console.error('Force shutdown after 10s');
     process.exit(1);
