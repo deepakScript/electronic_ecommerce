@@ -31,5 +31,6 @@ if (!parsedEnv.success) {
   console.error(parsedEnv.error.flatten().fieldErrors);
   process.exit(1);
 }
+//hello world
 
 export const env = parsedEnv.data;
