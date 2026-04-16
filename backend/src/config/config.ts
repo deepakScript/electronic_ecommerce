@@ -1,4 +1,4 @@
-import { env } from "./env.js";
+import { env } from './env.js';
 
 /**
  * App configuration (used everywhere in the app)

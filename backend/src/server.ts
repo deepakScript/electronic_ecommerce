@@ -1,5 +1,5 @@
-import { app } from "@/app.js";
-import { config } from "@/config/config.js";
+import { app } from '@/app.js';
+import { config } from '@/config/config.js';
 
 const PORT = config.app.port;
 
@@ -19,7 +19,7 @@ const shutdown = async (signal: string) => {
 
   // ⏱️ Force shutdown after timeout (VERY IMPORTANT)
   const forceTimeout = setTimeout(() => {
-    console.error("Force shutdown after 10s");
+    console.error('Force shutdown after 10s');
     process.exit(1);
   }, 10000);
 
@@ -28,7 +28,7 @@ const shutdown = async (signal: string) => {
     await new Promise<void>((resolve, reject) => {
       server.close((err) => {
         if (err) return reject(err);
-        console.log("HTTP server closed");
+        console.log('HTTP server closed');
         resolve();
       });
     });
@@ -46,30 +46,30 @@ const shutdown = async (signal: string) => {
     await pool.end();
     */
 
-    console.log(" Database connections closed");
+    console.log(' Database connections closed');
 
     clearTimeout(forceTimeout);
 
-    console.log("Cleanup completed. Exiting...");
+    console.log('Cleanup completed. Exiting...');
     process.exit(0);
   } catch (err) {
-    console.error("Error during shutdown:", err);
+    console.error('Error during shutdown:', err);
     clearTimeout(forceTimeout);
     process.exit(1);
   }
 };
 
 // Handle signals
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
 
 // 🔥 Better error handling (production style)
-process.on("uncaughtException", (err) => {
-  console.error("Uncaught Exception:", err);
-  shutdown("uncaughtException");
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+  shutdown('uncaughtException');
 });
 
-process.on("unhandledRejection", (reason) => {
-  console.error("Unhandled Rejection:", reason);
-  shutdown("unhandledRejection");
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled Rejection:', reason);
+  shutdown('unhandledRejection');
 });

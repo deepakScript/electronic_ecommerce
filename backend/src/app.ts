@@ -1,8 +1,8 @@
-import express from "express";
-import cors from "cors";
-import helmet from "helmet";
-import morgan from "morgan";
-import cookieParser from "cookie-parser";
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import cookieParser from 'cookie-parser';
 import { config } from '@/config/config.js';
 
 export const app = express();
@@ -11,31 +11,42 @@ export const app = express();
 app.use(helmet());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" },
-
-));
+app.use(helmet.crossOriginResourcePolicy({ policy: 'cross-origin' }));
 
 // middlewares
 app.use(cookieParser());
 
-
 //CORS
-app.use(cors({
-  origin: config.app.frontendUrl,
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: config.app.frontendUrl,
+    credentials: true,
+  })
+);
 
 //  Body parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 //  Logger
-app.use(morgan("dev"));
+app.use(morgan('dev'));
 
 //  Routes
-
+app.get('/', (req, res) => {
+  res.json({ message: 'Welcome to the Electronic E-commerce API' });
+});
 
 //  404 handler
 app.use((req, res) => {
-  res.status(404).json({ message: "Route not found" });
+  res.status(404).json({ message: 'Route not found' });
+});
+
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+//  Global error handler
+app.use((err: Error, req: express.Request, res: express.Response) => {
+  console.error(err);
+  res.status(500).json({ message: 'Internal Server Error' });
 });

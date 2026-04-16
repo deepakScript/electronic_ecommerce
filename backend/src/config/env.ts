@@ -1,5 +1,5 @@
-import "dotenv/config";
-import { z } from "zod";
+import 'dotenv/config';
+import { z } from 'zod';
 
 /**
  * ENV SCHEMA (single source of truth)
@@ -7,17 +7,17 @@ import { z } from "zod";
  * - prevents runtime crashes
  */
 const envSchema = z.object({
-  NODE_ENV: z.enum(["development", "staging", "production"]).default("development"),
+  NODE_ENV: z.enum(['development', 'staging', 'production']).default('development'),
 
   PORT: z.coerce.number().default(3000),
 
-  FRONTEND_URL: z.string().default("*"),
+  FRONTEND_URL: z.string().default('*'),
 
-  DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
 
-  JWT_SECRET: z.string().min(20, "JWT_SECRET must be strong"),
+  JWT_SECRET: z.string().min(20, 'JWT_SECRET must be strong'),
 
-  LOG_DIR: z.string().default("./logs"),
+  LOG_DIR: z.string().default('./logs'),
 });
 
 /**
@@ -27,7 +27,7 @@ const envSchema = z.object({
 const parsedEnv = envSchema.safeParse(process.env);
 
 if (!parsedEnv.success) {
-  console.error("Invalid environment variables:");
+  console.error('Invalid environment variables:');
   console.error(parsedEnv.error.flatten().fieldErrors);
   process.exit(1);
 }
