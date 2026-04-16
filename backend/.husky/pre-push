@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+
+echo "Running full checks before push..."
+
+npm run lint
+npm run type-check
+npm run test
