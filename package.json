@@ -3,11 +3,19 @@
   "version": "1.0.0",
   "description": "//Hello from Readme",
   "main": "index.js",
+  "packageManager": "npm@10.2.0",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "backend": "npm run dev --prefix backend",
     "frontend": "npm start --prefix frontend",
-    "dev": "concurrently \"npm run backend\" \"npm run frontend\""
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "format": "turbo run format"
   },
   "repository": {
     "type": "git",
@@ -22,11 +30,11 @@
   },
   "homepage": "https://github.com/deepakScript/electronic_ecommerce#readme",
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^9.2.1",
+    "turbo": "^2.9.6"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3"
