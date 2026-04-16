@@ -2,15 +2,26 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+import cookieParser from "cookie-parser";
+import { config } from '@/config/config.js';
 
 export const app = express();
 
-// 🛡️ Security middleware
+// Security middleware
 app.use(helmet());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" },
 
-// 🌐 CORS
+));
+
+// middlewares
+app.use(cookieParser());
+
+
+//CORS
 app.use(cors({
-  origin: "*",
+  origin: config.app.frontendUrl,
   credentials: true,
 }));
 
