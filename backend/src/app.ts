@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
+import rateLimit from "express-rate-limit";
 import { config } from '@/config/config.js';
 import { globalErrorHandler } from '@/utils/errorHandler.js';
 import authRoutes from '@/modules/auth/auth.routes.js';
@@ -24,6 +25,16 @@ app.use(
     origin: config.app.frontendUrl,
     credentials: true,
   })
+);
+
+// Rate Limiting fixed windows - 100 requests per 15 minutes per IP
+app.use(
+  rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+  standardHeaders: true,
+  legacyHeaders: false,
+})
 );
 
 //  Body parser
