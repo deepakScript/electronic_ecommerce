@@ -1,0 +1,85 @@
+import { Server } from 'node:http';
+import type { Express } from 'express';
+
+import { logger } from '@/core/logger.js';
+import { pool } from '@/config/dbconnection.js';
+
+let serverInstance: Server | null = null;
+let isShuttingDown = false;
+
+/**
+ * Starts the express server after checking database connection
+ */
+export const startServer = async (app: Express, port: number | string): Promise<Server> => {
+  try {
+    logger.info('Connecting to database...');
+    const client = await pool.connect();
+    logger.info('Database connected successfully');
+    client.release();
+
+    serverInstance = app.listen(port, () => {
+      logger.info(`Server running at http://localhost:${port}`);
+    });
+
+    return serverInstance;
+  } catch (err) {
+    logger.error('Database connection failed:', err);
+    process.exit(1);
+  }
+};
+
+/**
+ * Gracefully shuts down the server and database connections
+ */
+export const gracefulShutdown = async (signal: string) => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
+  logger.info(`\nReceived ${signal}. Shutting down gracefully...`);
+
+  const forceTimeout = setTimeout(() => {
+    logger.error('Force shutdown after 10s');
+    process.exit(1);
+  }, 10000);
+
+  try {
+    if (serverInstance) {
+      await new Promise<void>((resolve, reject) => {
+        serverInstance!.close((err) => {
+          if (err) return reject(err);
+          logger.info('HTTP server closed');
+          resolve();
+        });
+      });
+    }
+
+    await pool.end();
+    logger.info('Database connections closed');
+
+    clearTimeout(forceTimeout);
+    logger.info('Cleanup completed. Exiting...');
+    process.exit(0);
+  } catch (err) {
+    logger.error('Error during shutdown:', err);
+    clearTimeout(forceTimeout);
+    process.exit(1);
+  }
+};
+
+/**
+ * Sets up listeners for process signals and uncaught errors
+ */
+export const setupShutdownHandlers = () => {
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+
+  process.on('uncaughtException', (err) => {
+    logger.error('Uncaught Exception:', err);
+    gracefulShutdown('uncaughtException');
+  });
+
+  process.on('unhandledRejection', (reason) => {
+    logger.error('Unhandled Rejection:', reason);
+    gracefulShutdown('unhandledRejection');
+  });
+};

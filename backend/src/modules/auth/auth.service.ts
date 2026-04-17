@@ -6,6 +6,7 @@ import { generateAccessToken, generateRefreshToken } from '@/utils/token.js';
 import jwtUtil from '@/core/JWT.js';
 import { config } from '@/config/config.js';
 import { BadRequestError, BadTokenError } from '@/core/CustomError.js';
+import { type User } from '@/schema/user.js';
 
 export const AuthService = {
   async register(name: string, email: string, password: string) {
@@ -23,12 +24,18 @@ export const AuthService = {
       password: hashedPassword,
     });
 
+    const userWithoutSensitiveData = { ...user } as Partial<User>;
+    delete userWithoutSensitiveData.id;
+    delete userWithoutSensitiveData.password;
+    delete userWithoutSensitiveData.createdAt;
+    delete userWithoutSensitiveData.refreshToken;
+
     return {
-      user,
+      user: userWithoutSensitiveData,
     };
   },
 
-  // ✅ LOGIN
+  //  LOGIN
   async login(email: string, password: string) {
     const users = await AuthRepository.findByEmail(email);
 
@@ -49,14 +56,17 @@ export const AuthService = {
     const accessToken = await generateAccessToken(String(user.id));
     const refreshToken = await generateRefreshToken(String(user.id));
 
-    // 🔐 store refresh token (IMPORTANT)
+    // store refresh token (IMPORTANT)
     await AuthRepository.updateRefreshToken(user.id, refreshToken);
 
-    const userWithoutPassword = { ...user } as any;
-    delete userWithoutPassword.password;
+    const userWithoutSensitiveData = { ...user } as Partial<User>;
+    delete userWithoutSensitiveData.id;
+    delete userWithoutSensitiveData.password;
+    delete userWithoutSensitiveData.createdAt;
+    delete userWithoutSensitiveData.refreshToken;
 
     return {
-      user: userWithoutPassword,
+      user: userWithoutSensitiveData,
       accessToken,
       refreshToken,
     };
@@ -68,10 +78,10 @@ export const AuthService = {
       throw new BadTokenError('Refresh token required');
     }
 
-    // ✅ validate token
+    // validate token
     const decoded = await jwtUtil.validate(refreshToken, config.auth.jwt.refreshSecret);
 
-    // ✅ check token type
+    //  check token type
     if (decoded.prm !== 'refresh') {
       throw new BadTokenError('Invalid token type');
     }
@@ -85,12 +95,12 @@ export const AuthService = {
     const user = users[0];
     if (!user) throw new BadTokenError('User not found');
 
-    // ✅ match stored token
+    //  match stored token
     if (user.refreshToken !== refreshToken) {
       throw new BadTokenError('Invalid refresh token');
     }
 
-    // 🔥 generate new tokens (rotation optional)
+    //  generate new tokens (rotation optional)
     const newAccessToken = await generateAccessToken(decoded.sub);
 
     // (optional but recommended: rotate refresh token)
@@ -104,7 +114,7 @@ export const AuthService = {
     };
   },
 
-  // 🚪 LOGOUT
+  // LOGOUT
   async logout(userId: number) {
     // remove refresh token from DB
     await AuthRepository.updateRefreshToken(userId, '');

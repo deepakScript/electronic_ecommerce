@@ -11,3 +11,4 @@ export const users = pgTable('users', {
   role: roleEnum('role').default('user').notNull(),
   createdAt: timestamp('created_at').defaultNow(),
 });
+export type User = typeof users.$inferSelect;

@@ -9,3 +9,6 @@ router.post('/login', asyncHandler(login));
 router.post('/register', asyncHandler(register));
 router.post('/refresh', asyncHandler(refresh));
 router.post('/logout', authMiddleware, asyncHandler(logout));
+
+export default router;
+

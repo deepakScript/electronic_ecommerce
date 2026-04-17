@@ -4,9 +4,8 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import { config } from '@/config/config.js';
-
-import { ApiError } from '@/core/ApiError.js';
-import { ZodError } from 'zod';
+import { globalErrorHandler } from '@/utils/errorHandler.js';
+import authRoutes from '@/modules/auth/auth.routes.js';
 
 export const app = express();
 
@@ -39,29 +38,18 @@ app.get('/', (req, res) => {
   res.json({ message: 'Welcome to the Electronic E-commerce API' });
 });
 
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+// Auth Routes
+app.use('/api/auth', authRoutes);
+
 //  404 handler
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });
 });
 
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok' });
-});
-
 //  Global error handler
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  if (err instanceof ApiError) {
-    return ApiError.handle(err, res);
-  }
+app.use(globalErrorHandler);
 
-  if (err instanceof ZodError) {
-    return res.status(400).json({
-      type: 'ValidationError',
-      message: 'Validation failed',
-      errors: err.issues,
-    });
-  }
-
-  console.error(err);
-  res.status(500).json({ message: 'Internal Server Error' });
-});
