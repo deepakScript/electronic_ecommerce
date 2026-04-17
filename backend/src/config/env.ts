@@ -14,8 +14,12 @@ const envSchema = z.object({
   FRONTEND_URL: z.string().default('*'),
 
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-
-  JWT_SECRET: z.string().min(20, 'JWT_SECRET must be strong'),
+  JWT_ACCESS_SECRET: z.string().min(1, 'JWT_ACCESS_SECRET is required'),
+  JWT_REFRESH_SECRET: z.string().min(1, 'JWT_REFRESH_SECRET is required'),
+  JWT_ISSUER: z.string().default('my-app'),
+  JWT_AUDIENCE: z.string().default('my-app-users'),
+  JWT_ACCESS_EXPIRATION: z.string().default('15m'),
+  JWT_REFRESH_EXPIRATION: z.string().default('7d'),
 
   LOG_DIR: z.string().default('./logs'),
 });

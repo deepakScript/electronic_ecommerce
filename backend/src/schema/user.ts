@@ -7,6 +7,7 @@ export const users = pgTable('users', {
   name: varchar('name', { length: 100 }).notNull(),
   email: varchar('email', { length: 255 }).notNull().unique(),
   password: varchar('password', { length: 255 }).notNull(),
+  refreshToken: varchar('refresh_token', { length: 255 }),
   role: roleEnum('role').default('user').notNull(),
   createdAt: timestamp('created_at').defaultNow(),
 });

@@ -5,6 +5,9 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import { config } from '@/config/config.js';
 
+import { ApiError } from '@/core/ApiError.js';
+import { ZodError } from 'zod';
+
 export const app = express();
 
 // Security middleware
@@ -46,7 +49,19 @@ app.get('/health', (req, res) => {
 });
 
 //  Global error handler
-app.use((err: Error, req: express.Request, res: express.Response) => {
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (err instanceof ApiError) {
+    return ApiError.handle(err, res);
+  }
+
+  if (err instanceof ZodError) {
+    return res.status(400).json({
+      type: 'ValidationError',
+      message: 'Validation failed',
+      errors: err.issues,
+    });
+  }
+
   console.error(err);
   res.status(500).json({ message: 'Internal Server Error' });
 });

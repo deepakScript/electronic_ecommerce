@@ -16,7 +16,14 @@ export const config = {
   },
 
   auth: {
-    jwtSecret: env.JWT_SECRET,
+    jwt: {
+      accessSecret: env.JWT_ACCESS_SECRET,
+      refreshSecret: env.JWT_REFRESH_SECRET,
+      issuer: env.JWT_ISSUER,
+      audience: env.JWT_AUDIENCE,
+      accessExpiration: env.JWT_ACCESS_EXPIRATION,
+      refreshExpiration: env.JWT_REFRESH_EXPIRATION,
+    },
   },
 
   log: {
