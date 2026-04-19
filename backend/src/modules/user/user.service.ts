@@ -1,5 +1,5 @@
 // user.service.ts
-import {findAll, findById, update, remove} from "@/modules/user/user.repository.js";
+import { findAll, findById, update, remove } from '@/modules/user/user.repository.js';
 
 export function getAllUsers() {
   return findAll();

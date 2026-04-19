@@ -11,4 +11,3 @@ router.post('/refresh', asyncHandler(refresh));
 router.post('/logout', authMiddleware, asyncHandler(logout));
 
 export default router;
-
