@@ -21,6 +21,12 @@ const envSchema = z.object({
   JWT_ACCESS_EXPIRATION: z.string().default('15m'),
   JWT_REFRESH_EXPIRATION: z.string().default('7d'),
 
+  REDIS_HOST: z.string().default('localhost'),
+  REDIS_PORT: z.coerce.number().default(6379),
+  REDIS_PASSWORD: z.string().default(''),
+  REDIS_DB: z.coerce.number().default(0),
+  REDIS_URL: z.string().default('redis://localhost:6379'),
+
   LOG_DIR: z.string().default('./logs'),
 });
 
