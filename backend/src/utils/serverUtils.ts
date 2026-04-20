@@ -3,6 +3,7 @@ import type { Express } from 'express';
 
 import { logger } from '@/core/logger.js';
 import { pool } from '@/config/dbconnection.js';
+import { initRedis } from '@/config/redis.js';
 
 let serverInstance: Server | null = null;
 let isShuttingDown = false;
@@ -16,6 +17,8 @@ export const startServer = async (app: Express, port: number | string): Promise<
     const client = await pool.connect();
     logger.info('Database connected successfully');
     client.release();
+    //init redis
+    await initRedis();
 
     serverInstance = app.listen(port, () => {
       logger.info(`Server running at http://localhost:${port}`);
