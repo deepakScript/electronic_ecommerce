@@ -8,15 +8,16 @@ import {
   updateUser,
   deleteUser,
 } from '@/modules/user/user.controller.js';
+import { asyncHandler } from '@/helpers/asyncHandler.js';
 
 const router = Router();
 
-router.get('/', authMiddleware, authorize('admin'), getAllUsers);
+router.get('/', authMiddleware, authorize('admin'), asyncHandler(getAllUsers));
 
-router.get('/:id', authMiddleware, getUserById);
+router.get('/:id', authMiddleware, asyncHandler(getUserById));
 
-router.put('/:id', authMiddleware, updateUser);
+router.put('/:id', authMiddleware, asyncHandler(updateUser));
 
-router.delete('/:id', authMiddleware, authorize('admin'), deleteUser);
+router.delete('/:id', authMiddleware, authorize('admin'), asyncHandler(deleteUser));
 
 export default router;
