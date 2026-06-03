@@ -28,6 +28,8 @@ const envSchema = z.object({
   REDIS_URL: z.string().default('redis://localhost:6379'),
 
   LOG_DIR: z.string().default('./logs'),
+
+  KAFKA_BROKER_URL: z.string().default('localhost:9092'),
 });
 
 /**

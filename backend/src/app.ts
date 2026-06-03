@@ -54,7 +54,7 @@ app.get('/health', (req, res) => {
 });
 
 //  Routes
-app.use('/api', router);
+app.use('/api/v1/', router);
 
 //  404 handler
 app.use((req, res) => {

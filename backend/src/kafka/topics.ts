@@ -1,0 +1,19 @@
+export const TOPICS = {
+  ORDER_CREATED: "order.created",
+
+  PAYMENT_SUCCESS: "payment.success",
+  PAYMENT_FAILED: "payment.failed",
+
+  INVENTORY_RESERVED: "inventory.reserved",
+  INVENTORY_FAILED: "inventory.failed",
+
+  ORDER_COMPLETED: "order.completed",
+  ORDER_CANCELLED: "order.cancelled",
+
+  EMAIL_SEND: "email.send",
+
+  DLQ: "dead-letter-topic"
+} as const;
+
+export type KafkaTopic =
+  (typeof TOPICS)[keyof typeof TOPICS];
