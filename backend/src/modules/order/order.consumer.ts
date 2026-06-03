@@ -1,13 +1,17 @@
 import { kafka } from '../../kafka/kafka';
 import { handleOrder } from './order.service';
+import { TOPICS } from '../../kafka/topics';
 
 const consumer = kafka.consumer({ groupId: 'order-service-group' });
 
-export const connectConsumer = async (topic: string) => {
+export const connectConsumer = async () => {
   await consumer.connect();
-  await consumer.subscribe({ topic, fromBeginning: true });
+  await consumer.subscribe({
+    topics: [TOPICS.ORDER_CREATED, TOPICS.ORDER_COMPLETED],
+    fromBeginning: true,
+  });
   await consumer.run({
-    eachMessage: async ({ topic, partition, message }) => {
+    eachMessage: async ({ message }) => {
       if (message.value) {
         const order = JSON.parse(message.value.toString());
         await handleOrder(order);

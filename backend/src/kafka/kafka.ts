@@ -1,24 +1,25 @@
 import { Kafka, logLevel, type KafkaConfig } from "kafkajs";
+import {config} from "@/config/config.js";
 
 
 
 export const kafka = new Kafka({
-  clientId: "ecommerce-app",
+  clientId: config.kafka.clientId,
 
   brokers: (
-    process.env.KAFKA_BROKERS ??
+    config.kafka.brokerUrl ??
     "localhost:9091,localhost:9092,localhost:9093"
   ).split(","),
 
   ssl: process.env.KAFKA_SSL === "true",
 
-  sasl: process.env.KAFKA_USERNAME
+  sasl: config.kafka.username
     ? {
         mechanism: "scram-sha-256",
         username:
-          process.env.KAFKA_USERNAME,
+          config.kafka.username,
         password:
-          process.env.KAFKA_PASSWORD!
+          config.kafka.password
       }
     : undefined,
 

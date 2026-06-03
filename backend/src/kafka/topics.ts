@@ -12,7 +12,8 @@ export const TOPICS = {
 
   EMAIL_SEND: "email.send",
 
-  DLQ: "dead-letter-topic"
+  DLQ: "dead-letter-topic",
+  PRODUCT_UPDATED: "product-updated"
 } as const;
 
 export type KafkaTopic =

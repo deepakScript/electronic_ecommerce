@@ -30,6 +30,10 @@ const envSchema = z.object({
   LOG_DIR: z.string().default('./logs'),
 
   KAFKA_BROKER_URL: z.string().default('localhost:9092'),
+  KAFKA_CLIENT_ID: z.string().default('my-app-client'),
+  KAFKA_USERNAME: z.string().default(''),
+  KAFKA_PASSWORD: z.string().default(''),
+  KAFKA_GROUP_ID: z.string().default('my-app-group'),
 });
 
 /**
