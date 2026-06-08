@@ -12,4 +12,3 @@ coverage/
 .idea/
 docker-compose.yml
 Dockerfile
-.vscode/
