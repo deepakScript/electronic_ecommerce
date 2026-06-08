@@ -1,0 +1,36 @@
+
+> backend@1.0.0 format
+> prettier --write src
+
+src/app.ts 182ms
+[90msrc/config/config.ts[39m 6ms (unchanged)
+[90msrc/config/database.ts[39m 5ms (unchanged)
+src/config/dbconnection.ts 10ms
+src/config/env.ts 17ms
+src/core/ApiError.ts 22ms
+src/core/CustomError.ts 13ms
+src/core/JWT.ts 36ms
+[90msrc/core/logger.ts[39m 31ms (unchanged)
+src/helpers/asyncHandler.ts 5ms
+[90msrc/index.ts[39m 2ms (unchanged)
+src/middlewares/auth.ts 12ms
+src/modules/auth/auth.controller.ts 9ms
+src/modules/auth/auth.repository.ts 12ms
+src/modules/auth/auth.routes.ts 3ms
+src/modules/auth/auth.service.ts 19ms
+[90msrc/schema/cart.ts[39m 5ms (unchanged)
+[90msrc/schema/category.ts[39m 3ms (unchanged)
+[90msrc/schema/order.ts[39m 8ms (unchanged)
+[90msrc/schema/orderItem.ts[39m 4ms (unchanged)
+[90msrc/schema/product.ts[39m 5ms (unchanged)
+src/schema/user.ts 7ms
+src/server.ts 17ms
+src/types/express.d.ts 5ms
+src/utils/passwordHash.ts 3ms
+src/utils/token.ts 5ms
+[90msrc/validation/cart.validation.ts[39m 3ms (unchanged)
+[90msrc/validation/category.validation.ts[39m 2ms (unchanged)
+[90msrc/validation/order.validation.ts[39m 2ms (unchanged)
+[90msrc/validation/orderItem.validation.ts[39m 4ms (unchanged)
+[90msrc/validation/product.validation.ts[39m 5ms (unchanged)
+[90msrc/validation/user.validation.ts[39m 8ms (unchanged)

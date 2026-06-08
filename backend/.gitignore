@@ -13,5 +13,3 @@ coverage/
 docker-compose.yml
 Dockerfile
 .vscode/
-docker-compose.dev.yml
-Dockerfile.dev

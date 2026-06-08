@@ -1,0 +1,54 @@
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-01T15:50:00.052Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-01T15:50:00.918Z"}
+{"code":"ENOTFOUND","errno":-3008,"hostname":"local-redis","level":"error","message":"Redis error: getaddrinfo ENOTFOUND local-redis","stack":"Error: getaddrinfo ENOTFOUND local-redis\n    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:120:26)","syscall":"getaddrinfo","timestamp":"2026-06-01T15:50:03.622Z"}
+{"code":"ENOTFOUND","errno":-3008,"hostname":"local-redis","level":"error","message":"Redis error: getaddrinfo ENOTFOUND local-redis","stack":"Error: getaddrinfo ENOTFOUND local-redis\n    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:120:26)","syscall":"getaddrinfo","timestamp":"2026-06-01T15:50:06.323Z"}
+{"code":"ENOTFOUND","errno":-3008,"hostname":"local-redis","level":"error","message":"Redis error: getaddrinfo ENOTFOUND local-redis","stack":"Error: getaddrinfo ENOTFOUND local-redis\n    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:120:26)","syscall":"getaddrinfo","timestamp":"2026-06-01T15:50:09.126Z"}
+{"code":"ENOTFOUND","errno":-3008,"hostname":"local-redis","level":"error","message":"Redis error: getaddrinfo ENOTFOUND local-redis","stack":"Error: getaddrinfo ENOTFOUND local-redis\n    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:120:26)","syscall":"getaddrinfo","timestamp":"2026-06-01T15:50:12.037Z"}
+{"code":"ENOTFOUND","errno":-3008,"hostname":"local-redis","level":"error","message":"Redis error: getaddrinfo ENOTFOUND local-redis","stack":"Error: getaddrinfo ENOTFOUND local-redis\n    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:120:26)","syscall":"getaddrinfo","timestamp":"2026-06-01T15:50:15.045Z"}
+{"code":"ENOTFOUND","errno":-3008,"hostname":"local-redis","level":"error","message":"Redis error: getaddrinfo ENOTFOUND local-redis","stack":"Error: getaddrinfo ENOTFOUND local-redis\n    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:120:26)","syscall":"getaddrinfo","timestamp":"2026-06-01T15:50:18.161Z"}
+{"level":"error","message":"Redis reconnect failed","timestamp":"2026-06-01T15:50:21.393Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-01T15:51:44.742Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-01T15:51:44.847Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-01T15:51:44.850Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-01T15:51:44.856Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-01T15:51:44.859Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-01T16:03:24.117Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-01T16:03:24.187Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-01T16:03:24.189Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-01T16:03:24.192Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-01T16:03:24.195Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-01T16:03:45.716Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-01T16:03:45.781Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-01T16:03:45.783Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-01T16:03:45.785Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-01T16:03:45.788Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-01T16:03:51.573Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-01T16:03:51.687Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-01T16:03:51.689Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-01T16:03:51.692Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-01T16:03:51.694Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-02T03:37:41.498Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-02T03:37:41.588Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-02T03:37:41.590Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-02T03:37:41.593Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-02T03:37:41.596Z"}
+{"level":"error","message":"400 - Validation Error - /api/v1/auth/register - POST - ::ffff:127.0.0.1","timestamp":"2026-06-02T03:37:58.069Z"}
+{"level":"error","message":"Unhandled Error: Failed query: select \"id\", \"name\", \"email\", \"password\", \"refresh_token\", \"role\", \"created_at\" from \"users\" where \"users\".\"email\" = $1 limit $2\nparams: deepakchhantyal4156@gmail.com,1 - /api/v1/auth/register - POST - ::ffff:127.0.0.1","timestamp":"2026-06-02T03:38:59.949Z"}
+{"level":"error","message":"Error: Failed query: select \"id\", \"name\", \"email\", \"password\", \"refresh_token\", \"role\", \"created_at\" from \"users\" where \"users\".\"email\" = $1 limit $2\nparams: deepakchhantyal4156@gmail.com,1\n    at NodePgPreparedQuery.queryWithCache (D:\\fullstack\\electronic_ecommerce\\node_modules\\src\\pg-core\\session.ts:73:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async <anonymous> (D:\\fullstack\\electronic_ecommerce\\node_modules\\src\\node-postgres\\session.ts:154:19)\n    at async Object.register (D:\\fullstack\\electronic_ecommerce\\backend\\src\\modules\\auth\\auth.service.ts:13:22)\n    at async register (D:\\fullstack\\electronic_ecommerce\\backend\\src\\modules\\auth\\auth.controller.ts:11:18)","timestamp":"2026-06-02T03:38:59.951Z"}
+{"level":"error","message":"400 - Invalid credentials - /api/v1/auth/login - POST - ::ffff:127.0.0.1","timestamp":"2026-06-02T03:45:27.803Z"}
+{"level":"error","message":"Error: Invalid credentials\n    at Object.login (D:\\fullstack\\electronic_ecommerce\\backend\\src\\modules\\auth\\auth.service.ts:43:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async login (D:\\fullstack\\electronic_ecommerce\\backend\\src\\modules\\auth\\auth.controller.ts:20:18)","timestamp":"2026-06-02T03:45:27.803Z"}
+{"level":"error","message":"400 - Validation Error - /api/v1/auth/register - POST - ::ffff:127.0.0.1","timestamp":"2026-06-02T03:52:57.344Z"}
+{"error":"Bad Request","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-02T03:58:20.575Z"}
+{"error":"Bad Request","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-02T03:59:03.059Z"}
+{"error":"Bad Request","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-02T03:59:04.834Z"}
+{"error":"Bad Request","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-02T03:59:07.512Z"}
+{"error":"Bad Request","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-02T03:59:14.854Z"}
+{"error":"Bad Request","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-02T03:59:16.289Z"}
+{"error":"Bad Request","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-02T04:00:07.316Z"}
+{"error":"Bad Request","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-02T04:00:12.998Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-02T04:21:03.107Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-02T04:21:03.715Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-02T04:21:03.740Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-02T04:21:03.769Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-02T04:21:03.797Z"}
+{"cause":{"broker":"kafka:9092","name":"KafkaJSConnectionError","retriable":true},"level":"error","message":"Failed to connect to Kafka Connection timeout","name":"KafkaJSNumberOfRetriesExceeded","retriable":false,"retryCount":5,"retryTime":15458,"stack":"KafkaJSNonRetriableError\n  Caused by: KafkaJSConnectionError: Connection timeout\n    at Timeout.onTimeout [as _onTimeout] (D:\\fullstack\\electronic_ecommerce\\node_modules\\kafkajs\\src\\network\\connection.js:223:23)\n    at listOnTimeout (node:internal/timers:594:17)\n    at process.processTimers (node:internal/timers:529:7)","timestamp":"2026-06-08T04:51:23.337Z"}
