@@ -1,11 +1,14 @@
 import { app } from '@/app.js';
 import { config } from '@/config/config.js';
-import { startServer, setupShutdownHandlers } from '@/utils/serverUtils.js';
+import { startServer } from '@/utils/serverUtils.js';
+
 
 const PORT = config.app.port;
 
-// Initialize server utilities
-setupShutdownHandlers();
 
-// Start the server
-startServer(app, PORT);
+// Start the server and Kafka
+const start = async () => {
+  startServer(app, PORT);
+};
+
+start();

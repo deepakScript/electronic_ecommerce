@@ -21,7 +21,20 @@ const envSchema = z.object({
   JWT_ACCESS_EXPIRATION: z.string().default('15m'),
   JWT_REFRESH_EXPIRATION: z.string().default('7d'),
 
+  REDIS_HOST: z.string().default('redis-local'),
+  REDIS_PORT: z.coerce.number().default(6379),
+  REDIS_PASSWORD: z.string().default(''),
+  REDIS_DB: z.coerce.number().default(0),
+  REDIS_URL: z.string().default('redis://redis-local:6379'),
+
   LOG_DIR: z.string().default('./logs'),
+
+  KAFKA_BROKER_URL: z.string().default('localhost:9092'),
+  KAFKA_CLIENT_ID: z.string().default('my-app-client'),
+  KAFKA_USERNAME: z.string().default(''),
+  KAFKA_PASSWORD: z.string().default(''),
+  KAFKA_SASL_ENABLED: z.coerce.boolean().default(false),
+  KAFKA_GROUP_ID: z.string().default('my-app-group'),
 });
 
 /**

@@ -3,10 +3,11 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
-import rateLimit from "express-rate-limit";
+import rateLimit from 'express-rate-limit';
 import { config } from '@/config/config.js';
 import { globalErrorHandler } from '@/utils/errorHandler.js';
-import authRoutes from '@/modules/auth/auth.routes.js';
+import router from '@/routes/index.js';
+import { healthHandler } from './utils/serverHealth';
 
 export const app = express();
 
@@ -30,11 +31,11 @@ app.use(
 // Rate Limiting fixed windows - 100 requests per 15 minutes per IP
 app.use(
   rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
-  standardHeaders: true,
-  legacyHeaders: false,
-})
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100, // limit each IP to 100 requests per windowMs
+    standardHeaders: true,
+    legacyHeaders: false,
+  })
 );
 
 //  Body parser
@@ -49,12 +50,9 @@ app.get('/', (req, res) => {
   res.json({ message: 'Welcome to the Electronic E-commerce API' });
 });
 
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok' });
-});
-
-// Auth Routes
-app.use('/api/auth', authRoutes);
+app.get('/health', healthHandler);
+//  Routes
+app.use('/api/v1/', router);
 
 //  404 handler
 app.use((req, res) => {
@@ -63,4 +61,3 @@ app.use((req, res) => {
 
 //  Global error handler
 app.use(globalErrorHandler);
-

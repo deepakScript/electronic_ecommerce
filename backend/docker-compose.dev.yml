@@ -1,0 +1,222 @@
+version: '3.8'
+
+networks:
+  electronic_ecommerce:
+    external: true
+    name: electronic_ecommerce
+
+volumes:
+  redis_data:
+
+services:
+
+  web-app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+
+    container_name: node-ecommerce-app
+
+    networks:
+      - electronic_ecommerce
+
+    ports:
+      - "3000:3000"
+
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+
+      DATABASE_URL: postgres://neon:npg@local-neon-db:5432/neondb?sslmode=no-verify&connection_limit=1
+      REDIS_URL: redis://redis-local:6379
+
+      KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+
+      KAFKA_USERNAME: admin
+      KAFKA_PASSWORD: admin-secret
+
+    depends_on:
+      - redis
+      - neon-db
+      - zookeeper
+      - kafka1
+      - kafka2
+      - kafka3
+      - kafdrop
+
+    restart: always
+
+  redis:
+    image: redis:latest
+    container_name: redis-local
+
+    networks:
+      - electronic_ecommerce
+
+    ports:
+      - "6379:6379"
+
+    volumes:
+      - redis_data:/data
+
+    restart: always
+
+  neon-db:
+    image: neondatabase/neon_local:latest
+
+    container_name: local-neon-db
+
+    networks:
+      - electronic_ecommerce
+
+    ports:
+      - "5432:5432"
+
+    environment:
+      NEON_API_KEY: napi_f19e4nq27hejaiga3d3xv3c0bw1n0hxkmvts7kt13dttdmcfi409fm8qmasoc2g8
+      NEON_PROJECT_ID: empty-night-00059518
+
+    restart: always
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+
+    container_name: zookeeper
+    hostname: zookeeper
+
+    networks:
+      - electronic_ecommerce
+
+    ports:
+      - "2181:2181"
+
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+    restart: always
+
+  kafka1:
+    image: confluentinc/cp-kafka:7.6.1
+
+    container_name: kafka1
+    hostname: kafka1
+
+    networks:
+      - electronic_ecommerce
+
+    depends_on:
+      - zookeeper
+
+    ports:
+        - "9092:29092"
+
+    environment:
+      KAFKA_BROKER_ID: 1
+
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKAJS_NO_PARTITIONER_WARNING: 1
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka1:9092,PLAINTEXT_HOST://localhost:9092
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+
+    restart: always
+
+  kafka2:
+    image: confluentinc/cp-kafka:7.6.1
+
+    container_name: kafka2
+    hostname: kafka2
+
+    networks:
+      - electronic_ecommerce
+
+    depends_on:
+      - zookeeper
+
+    ports:
+      - "9093:29092"
+
+    environment:
+      KAFKA_BROKER_ID: 2
+
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKAJS_NO_PARTITIONER_WARNING: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka2:9092,PLAINTEXT_HOST://localhost:9093
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+
+    restart: always
+
+  kafka3:
+    image: confluentinc/cp-kafka:7.6.1
+
+    container_name: kafka3
+    hostname: kafka3
+
+    networks:
+      - electronic_ecommerce
+
+    depends_on:
+      - zookeeper
+
+    ports:
+      - "9094:29092"
+
+    environment:
+      KAFKA_BROKER_ID: 3
+
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKAJS_NO_PARTITIONER_WARNING: 1
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka3:9092,PLAINTEXT_HOST://localhost:9094
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+
+    restart: always
+
+  kafdrop:
+    image: obsidiandynamics/kafdrop:latest
+
+    container_name: kafdrop
+
+    networks:
+      - electronic_ecommerce
+
+    depends_on:
+      - kafka1
+      - kafka2
+      - kafka3
+
+    ports:
+      - "9000:9000"
+
+    environment:
+      KAFKA_BROKERCONNECT: kafka1:9092,kafka2:9092,kafka3:9092
+      JVM_OPTS: "-Xms32M -Xmx128M"
+      SERVER_PORT: 9000
+
+    restart: always

@@ -47,3 +47,8 @@ export class AccessTokenError extends ApiError {
     super(ErrorType.ACCESS_TOKEN_ERROR, 401, message);
   }
 }
+export class CustomError extends ApiError {
+  constructor(message: string, statusCode: number = 500) {
+    super(ErrorType.INTERNAL_SERVER_ERROR, statusCode, message);
+  }
+}
