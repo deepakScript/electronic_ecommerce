@@ -1,5 +1,6 @@
 export const TOPICS = {
   ORDER_CREATED: "order.created",
+  ORDER_DLQ: "order.created.dlq",
 
   PAYMENT_SUCCESS: "payment.success",
   PAYMENT_FAILED: "payment.failed",

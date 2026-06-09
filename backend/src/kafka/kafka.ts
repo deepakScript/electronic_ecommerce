@@ -7,13 +7,15 @@ export const kafka = new Kafka({
   clientId: config.kafka.clientId,
 
   brokers: (
-    config.kafka.brokerUrl ??
-    "localhost:9091,localhost:9092,localhost:9093"
-  ).split(","),
+    config.kafka.brokerUrl
+  )
+    .split(",")
+    .map((broker) => broker.trim())
+    .filter(Boolean),
 
   ssl: process.env.KAFKA_SSL === "true",
 
-  sasl: config.kafka.username
+  sasl: config.kafka.saslEnabled && config.kafka.username && config.kafka.password
     ? {
         mechanism: "scram-sha-256",
         username:

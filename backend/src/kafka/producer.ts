@@ -2,7 +2,7 @@ import { kafka } from "./kafka.js";
 
 export const producer = kafka.producer({
 
-  idempotent: true,
+  idempotent: false,
 
   maxInFlightRequests: 1,
 

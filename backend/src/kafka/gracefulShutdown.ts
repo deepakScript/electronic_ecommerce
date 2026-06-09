@@ -1,7 +1,7 @@
 import {
   producer
 }
-from "./producer";
+from "./producer.js";
 
 const shutdown =
 async () => {

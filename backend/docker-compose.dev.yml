@@ -4,162 +4,219 @@ networks:
   electronic_ecommerce:
     external: true
     name: electronic_ecommerce
-    driver: bridge
 
 volumes:
   redis_data:
-    driver: local
 
 services:
-  # --- YOUR NODE.JS APP CONTAINER ---
+
   web-app:
     build:
-      context: .                     # Path to the directory containing your code
-      dockerfile: Dockerfile.dev     # CHANGE THIS to your specific Dockerfile name (e.g., Dockerfile.local)
+      context: .
+      dockerfile: Dockerfile.dev
+
     container_name: node-ecommerce-app
+
     networks:
       - electronic_ecommerce
+
     ports:
-      - "3000:3000"                  # Maps your local port 3000 to the container's port
+      - "3000:3000"
+
     volumes:
-      - .:/app                       # Mounts local folder for hot-reloading (development)
-      - /app/node_modules            # Protects container's node_modules from being overwritten
+      - .:/app
+      - /app/node_modules
+
     environment:
-      - NODE_ENV=development
-      - PORT=3000
-      # Internal Network Connection strings for your application
-      - DATABASE_URL=postgresql://neon-db:5432/local_db 
-      - REDIS_URL=redis://redis-local:6379
-      - KAFKA_BOOTSTRAP_SERVERS=kafka-1:29092,kafka-2:29092,kafka-3:29092
-      - KAFKA_USERNAME=admin
-      - KAFKA_PASSWORD=admin-secret
+      NODE_ENV: development
+      PORT: 3000
+
+      DATABASE_URL: postgres://neon:npg@local-neon-db:5432/neondb?sslmode=no-verify&connection_limit=1
+      REDIS_URL: redis://redis-local:6379
+
+      KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+
+      KAFKA_USERNAME: admin
+      KAFKA_PASSWORD: admin-secret
+
     depends_on:
       - redis
       - neon-db
-      - kafka-1
-      - kafka-2
-      - kafka-3
+      - zookeeper
+      - kafka1
+      - kafka2
+      - kafka3
+      - kafdrop
+
     restart: always
-  # --- REDIS ---
+
   redis:
     image: redis:latest
     container_name: redis-local
+
     networks:
       - electronic_ecommerce
+
     ports:
       - "6379:6379"
-    deploy:
-      resources:
-        limits:
-          memory: 100M
+
     volumes:
       - redis_data:/data
+
     restart: always
 
-  # --- NEON DATABASE PROXY ---
   neon-db:
     image: neondatabase/neon_local:latest
+
     container_name: local-neon-db
+
     networks:
       - electronic_ecommerce
+
     ports:
       - "5432:5432"
+
     environment:
-      NEON_API_KEY: "napi_vy1zg1cr1nkt08g4ilchiwcye419wiul0kf2f53ee2r3vn260svqxjhsjms9mpa2"
-      NEON_PROJECT_ID: "empty-night-00059518"
-      BRANCH_ID: "main"
+      NEON_API_KEY: napi_f19e4nq27hejaiga3d3xv3c0bw1n0hxkmvts7kt13dttdmcfi409fm8qmasoc2g8
+      NEON_PROJECT_ID: empty-night-00059518
+
     restart: always
 
-  # --- ZOOKEEPER SERVICE ---
   zookeeper:
-    image: confluentinc/cp-zookeeper:latest
-    container_name: zookeeper-local
+    image: confluentinc/cp-zookeeper:7.6.1
+
+    container_name: zookeeper
+    hostname: zookeeper
+
     networks:
       - electronic_ecommerce
+
     ports:
       - "2181:2181"
+
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
+
     restart: always
 
- # --- KAFKA BROKER 1 ---
-  kafka-1:
-    image: confluentinc/cp-kafka:7.6.0  # Avoid using :latest for cluster stability
-    container_name: kafka-broker-1
+  kafka1:
+    image: confluentinc/cp-kafka:7.6.1
+
+    container_name: kafka1
+    hostname: kafka1
+
     networks:
       - electronic_ecommerce
+
+    depends_on:
+      - zookeeper
+
     ports:
-      - "9092:9092"
+        - "9092:29092"
+
     environment:
-      KAFKA_PROCESS_ROLES: 'broker,controller'
-      KAFKA_NODE_ID: 1
-      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093'
-      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'INTERNAL:PLAINTEXT,EXTERNAL:SASL_PLAINTEXT,CONTROLLER:PLAINTEXT'
-      KAFKA_LISTENERS: 'INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093'
-      KAFKA_ADVERTISED_LISTENERS: 'INTERNAL://kafka-1:29092,EXTERNAL://localhost:9092'
-      KAFKA_INTER_BROKER_LISTENER_NAME: 'INTERNAL'
+      KAFKA_BROKER_ID: 1
+
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKAJS_NO_PARTITIONER_WARNING: 1
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka1:9092,PLAINTEXT_HOST://localhost:9092
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
-      KAFKA_SASL_ENABLED_MECHANISMS: 'PLAIN'
-      KAFKA_OPTS: "-Djava.security.auth.login.config=/etc/kafka/kafka_server_jaas.conf"
-      CLUSTER_ID: '4L62YDgTQSmvB5vkuwQstQ' # Must be identical across all brokers
-    volumes:
-      - ./kafka_server_jaas.conf:/etc/kafka/kafka_server_jaas.conf
+
     restart: always
 
-  # --- KAFKA BROKER 2 ---
-  kafka-2:
-    image: confluentinc/cp-kafka:7.6.0
-    container_name: kafka-broker-2
+  kafka2:
+    image: confluentinc/cp-kafka:7.6.1
+
+    container_name: kafka2
+    hostname: kafka2
+
     networks:
       - electronic_ecommerce
+
+    depends_on:
+      - zookeeper
+
     ports:
-      - "9093:9093"
+      - "9093:29092"
+
     environment:
-      KAFKA_PROCESS_ROLES: 'broker,controller'
-      KAFKA_NODE_ID: 2
-      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093'
-      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'INTERNAL:PLAINTEXT,EXTERNAL:SASL_PLAINTEXT,CONTROLLER:PLAINTEXT'
-      KAFKA_LISTENERS: 'INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9093,CONTROLLER://0.0.0.0:29093'
-      KAFKA_ADVERTISED_LISTENERS: 'INTERNAL://kafka-2:29092,EXTERNAL://localhost:9093'
-      KAFKA_INTER_BROKER_LISTENER_NAME: 'INTERNAL'
+      KAFKA_BROKER_ID: 2
+
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKAJS_NO_PARTITIONER_WARNING: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka2:9092,PLAINTEXT_HOST://localhost:9093
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
-      KAFKA_SASL_ENABLED_MECHANISMS: 'PLAIN'
-      KAFKA_OPTS: "-Djava.security.auth.login.config=/etc/kafka/kafka_server_jaas.conf"
-      CLUSTER_ID: '4L62YDgTQSmvB5vkuwQstQ'
-    volumes:
-      - ./kafka_server_jaas.conf:/etc/kafka/kafka_server_jaas.conf
+
     restart: always
 
-  # --- KAFKA BROKER 3 ---
-  kafka-3:
-    image: confluentinc/cp-kafka:7.6.0
-    container_name: kafka-broker-3
+  kafka3:
+    image: confluentinc/cp-kafka:7.6.1
+
+    container_name: kafka3
+    hostname: kafka3
+
     networks:
       - electronic_ecommerce
+
+    depends_on:
+      - zookeeper
+
     ports:
-      - "9094:9094"
+      - "9094:29092"
+
     environment:
-      KAFKA_PROCESS_ROLES: 'broker,controller'
-      KAFKA_NODE_ID: 3
-      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093'
-      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'INTERNAL:PLAINTEXT,EXTERNAL:SASL_PLAINTEXT,CONTROLLER:PLAINTEXT'
-      KAFKA_LISTENERS: 'INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9094,CONTROLLER://0.0.0.0:29093'
-      KAFKA_ADVERTISED_LISTENERS: 'INTERNAL://kafka-3:29092,EXTERNAL://localhost:9094'
-      KAFKA_INTER_BROKER_LISTENER_NAME: 'INTERNAL'
+      KAFKA_BROKER_ID: 3
+
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKAJS_NO_PARTITIONER_WARNING: 1
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka3:9092,PLAINTEXT_HOST://localhost:9094
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
-      KAFKA_SASL_ENABLED_MECHANISMS: 'PLAIN'
-      KAFKA_OPTS: "-Djava.security.auth.login.config=/etc/kafka/kafka_server_jaas.conf"
-      CLUSTER_ID: '4L62YDgTQSmvB5vkuwQstQ'
-    volumes:
-      - ./kafka_server_jaas.conf:/etc/kafka/kafka_server_jaas.conf
+
+    restart: always
+
+  kafdrop:
+    image: obsidiandynamics/kafdrop:latest
+
+    container_name: kafdrop
+
+    networks:
+      - electronic_ecommerce
+
+    depends_on:
+      - kafka1
+      - kafka2
+      - kafka3
+
+    ports:
+      - "9000:9000"
+
+    environment:
+      KAFKA_BROKERCONNECT: kafka1:9092,kafka2:9092,kafka3:9092
+      JVM_OPTS: "-Xms32M -Xmx128M"
+      SERVER_PORT: 9000
+
     restart: always

@@ -1,5 +1,5 @@
-import { producer } from './producer';
-import { TOPICS } from './topics';
+import { producer } from './producer.js';
+import { TOPICS } from './topics.js';
 
 export const sendMessage = async (
   topic: keyof typeof TOPICS,

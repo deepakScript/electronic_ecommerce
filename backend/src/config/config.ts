@@ -37,7 +37,8 @@ export const config = {
     clientId: env.KAFKA_CLIENT_ID,
     username: env.KAFKA_USERNAME,
     password: env.KAFKA_PASSWORD,
-    groupId: env.KAFKA_GROUP_ID,
+    saslEnabled: env.KAFKA_SASL_ENABLED,
+    groupId: env.KAFKA_GROUP_ID
   },
 
   log: {
