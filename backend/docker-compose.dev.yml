@@ -7,7 +7,7 @@ networks:
 
 volumes:
   redis_data:
-
+  neon_data:
 services:
 
   web-app:
@@ -22,6 +22,11 @@ services:
 
     ports:
       - "3000:3000"
+    develop:
+      watch:
+        - path: ./src
+          action: rebuild
+          target: ./app/src
 
     volumes:
       - .:/app
@@ -72,13 +77,14 @@ services:
 
     networks:
       - electronic_ecommerce
-
     ports:
       - "5432:5432"
 
     environment:
       NEON_API_KEY: napi_f19e4nq27hejaiga3d3xv3c0bw1n0hxkmvts7kt13dttdmcfi409fm8qmasoc2g8
       NEON_PROJECT_ID: empty-night-00059518
+    volumes:
+      - neon_data:/var/lib/postgresql/data
 
     restart: always
 
@@ -220,3 +226,4 @@ services:
       SERVER_PORT: 9000
 
     restart: always
+

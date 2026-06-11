@@ -12,3 +12,4 @@ coverage/
 .idea/
 docker-compose.yml
 Dockerfile
+docker-compose.dev.yml
