@@ -1,0 +1,2 @@
+{"level":"error","message":"401 - User not found - /api/v1/auth/refresh - POST - ::ffff:172.19.0.1","timestamp":"2026-06-11T08:04:35.314Z"}
+{"level":"error","message":"Error: User not found\n    at Object.refresh (/app/src/modules/auth/auth.service.ts:93:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async refresh (/app/src/modules/auth/auth.controller.ts:44:18)","timestamp":"2026-06-11T08:04:35.325Z"}

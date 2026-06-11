@@ -1,7 +1,17 @@
 import { z } from 'zod';
 
 export const createOrderSchema = z.object({
-  userId: z.number(),
-  totalPrice: z.number().positive(),
-  status: z.enum(['pending', 'shipped', 'delivered']).optional(),
+  body: z.object({
+    orderData: z.object({
+      userId: z.number(),
+      totalPrice: z.number(),
+    }),
+    items: z.array(
+      z.object({
+        productId: z.number(),
+        quantity: z.number(),
+        price: z.number(),
+      })
+    ),
+  }),
 });

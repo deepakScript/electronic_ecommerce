@@ -1,5 +1,5 @@
 import jwt, { type SignOptions } from 'jsonwebtoken';
-import { BadRequestError, BadTokenError, InternalServerError } from './CustomError.js';
+import { BadTokenError, InternalServerError } from './CustomError.js';
 import { logger } from './logger.js';
 
 export class JWTPayload {
@@ -44,24 +44,28 @@ async function decode(token: string): Promise<JWTPayload> {
   return decoded;
 }
 
-async function validate(token: string, secret: string): Promise<JWTPayload> {
-  if (!token) throw new InternalServerError('Token generation failed');
-  try {
-    return new Promise((resolve, reject) => {
-      jwt.verify(token, secret, (err, decoded) => {
-        if (err) {
-          if (err?.name === 'TokenExpiredError') {
-            return reject(new BadTokenError('Token Expired'));
-          }
-          return reject(new BadRequestError());
-        }
-        resolve(decoded as JWTPayload);
-      });
-    });
-  } catch (error) {
-    logger.error('Token validation error', { error });
-    throw new InternalServerError('Token validation failed');
+async function validate(
+  token: string,
+  secret: string,
+): Promise<JWTPayload> {
+  if (!token) {
+    throw new BadTokenError('Token required');
   }
+
+  return new Promise((resolve, reject) => {
+    jwt.verify(token, secret, (err, decoded) => {
+      if (err) {
+        console.error('Token validation error:', err); // Debug log
+        if (err.name === 'TokenExpiredError') {
+          return reject(new BadTokenError('Token Expired'));
+        }
+
+        return reject(new BadTokenError('Invalid token'));
+      }
+
+      resolve(decoded as JWTPayload);
+    });
+  });
 }
 
 export default {

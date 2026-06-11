@@ -65,6 +65,8 @@ export const AuthService = {
     delete userWithoutSensitiveData.createdAt;
     delete userWithoutSensitiveData.refreshToken;
 
+    
+
     return {
       user: userWithoutSensitiveData,
       accessToken,
@@ -77,7 +79,6 @@ export const AuthService = {
     if (!refreshToken) {
       throw new BadTokenError('Refresh token required');
     }
-
     // validate token
     const decoded = await jwtUtil.validate(refreshToken, config.auth.jwt.refreshSecret);
 
