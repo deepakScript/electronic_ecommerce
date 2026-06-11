@@ -9,14 +9,16 @@ export class JWTPayload {
   iat: number;
   exp: number;
   prm: string;
+  role: string;
 
-  constructor(issuer: string, audience: string, subject: string, param: string, validity: number) {
+  constructor(issuer: string, audience: string, subject: string, param: string, validity: number, role: string) {
     this.iss = issuer;
     this.aud = audience;
     this.sub = subject;
     this.prm = param;
     this.iat = Math.floor(Date.now() / 1000);
     this.exp = this.iat + validity;
+    this.role = role;
   }
 }
 

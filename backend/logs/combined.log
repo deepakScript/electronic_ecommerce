@@ -15,3 +15,75 @@
 {"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-11T08:00:51.621Z"}
 {"level":"error","message":"401 - User not found - /api/v1/auth/refresh - POST - ::ffff:172.19.0.1","timestamp":"2026-06-11T08:04:35.314Z"}
 {"level":"error","message":"Error: User not found\n    at Object.refresh (/app/src/modules/auth/auth.service.ts:93:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async refresh (/app/src/modules/auth/auth.controller.ts:44:18)","timestamp":"2026-06-11T08:04:35.325Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-11T08:12:31.719Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-11T08:12:31.812Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-11T08:12:31.815Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-11T08:12:31.822Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-11T08:12:31.825Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-11T08:24:22.690Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-11T08:24:22.834Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-11T08:24:22.841Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-11T08:24:22.850Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-11T08:24:22.855Z"}
+{"level":"error","message":"400 - Email already exists - /api/v1/auth/register - POST - ::ffff:172.19.0.1","timestamp":"2026-06-11T08:28:12.844Z"}
+{"level":"error","message":"Error: Email already exists\n    at Object.register (/app/src/modules/auth/auth.service.ts:16:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async register (/app/src/modules/auth/auth.controller.ts:12:18)","timestamp":"2026-06-11T08:28:12.879Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-11T08:39:00.560Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-11T08:39:00.655Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-11T08:39:00.661Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-11T08:39:00.671Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-11T08:39:00.674Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-11T08:40:33.303Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-11T08:40:33.385Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-11T08:40:33.389Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-11T08:40:33.398Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-11T08:40:33.402Z"}
+{"level":"info","message":"⚡ Cache MISS","timestamp":"2026-06-11T10:19:37.549Z"}
+{"level":"info","message":"⚡ Cache MISS","timestamp":"2026-06-11T10:23:43.632Z"}
+{"level":"error","message":"400 - Email already exists - /api/v1/auth/register - POST - ::ffff:172.19.0.1","timestamp":"2026-06-11T10:24:04.360Z"}
+{"level":"error","message":"Error: Email already exists\n    at Object.register (/app/src/modules/auth/auth.service.ts:16:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async register (/app/src/modules/auth/auth.controller.ts:12:18)","timestamp":"2026-06-11T10:24:04.371Z"}
+{"level":"info","message":"⚡ Cache MISS","timestamp":"2026-06-11T10:29:03.498Z"}
+{"error":"Unauthorized","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T10:57:28.151Z"}
+{"level":"error","message":"400 - Invalid credentials - /api/v1/auth/login - POST - ::ffff:172.19.0.1","timestamp":"2026-06-11T10:58:18.437Z"}
+{"level":"error","message":"Error: Invalid credentials\n    at Object.login (/app/src/modules/auth/auth.service.ts:53:13)\n    at async login (/app/src/modules/auth/auth.controller.ts:21:18)","timestamp":"2026-06-11T10:58:18.499Z"}
+{"error":"Unauthorized","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T10:58:34.503Z"}
+{"error":"Unauthorized","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T10:58:35.717Z"}
+{"error":"Unauthorized","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T10:58:36.600Z"}
+{"error":"Unauthorized","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T10:58:36.766Z"}
+{"error":"Unauthorized","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T10:58:37.050Z"}
+{"error":"Unauthorized","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T11:37:26.561Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-11T11:49:27.167Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-11T11:49:27.233Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-11T11:49:27.236Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-11T11:49:27.244Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-11T11:49:27.247Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-11T11:53:55.945Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-11T11:53:56.002Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-11T11:53:56.005Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-11T11:53:56.014Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-11T11:53:56.017Z"}
+{"error":"Missing or malformed Authorization header","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T11:54:09.152Z"}
+{"error":"Missing or malformed Authorization header","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T11:54:10.580Z"}
+{"error":"Missing or malformed Authorization header","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T11:54:20.852Z"}
+{"error":"Missing or malformed Authorization header","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T11:54:22.156Z"}
+{"level":"info","message":"⚡ Cache MISS","timestamp":"2026-06-11T11:55:00.936Z"}
+{"level":"info","message":"⚡ Cache HIT","timestamp":"2026-06-11T11:55:03.009Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-11T11:56:56.319Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-11T11:56:56.379Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-11T11:56:56.381Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-11T11:56:56.386Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-11T11:56:56.388Z"}
+{"error":"Missing or malformed Authorization header","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T14:44:06.817Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-11T18:18:49.137Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-11T18:18:49.239Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-11T18:18:49.244Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-11T18:18:49.257Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-11T18:18:49.261Z"}
+{"error":"Missing or malformed Authorization header","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T18:19:07.236Z"}
+{"error":"Missing or malformed Authorization header","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-11T18:19:08.463Z"}
+{"level":"info","message":"⚡ Cache MISS","timestamp":"2026-06-11T18:19:38.495Z"}
+{"level":"info","message":"⚡ Cache HIT","timestamp":"2026-06-11T18:19:39.843Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-11T18:27:11.538Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-11T18:27:11.650Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-11T18:27:11.656Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-11T18:27:11.668Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-11T18:27:11.673Z"}

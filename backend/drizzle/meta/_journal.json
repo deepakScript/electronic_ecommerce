@@ -15,6 +15,13 @@
       "when": 1776679412558,
       "tag": "0001_freezing_hellfire_club",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1781202563260,
+      "tag": "0002_clever_black_tarantula",
+      "breakpoints": true
     }
   ]
 }

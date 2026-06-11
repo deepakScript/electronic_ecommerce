@@ -2,6 +2,7 @@
 import type { Request, Response } from 'express';
 import * as productService from './product.service.js';
 import { createProductSchema, updateProductSchema } from '@/validation/product.validation.js';
+import type { CreateProductDTO } from './product.interface.js';
 
 export async function getProducts(req: Request, res: Response) {
   const data = await productService.getProducts(req.query);
@@ -16,7 +17,7 @@ export async function getProductById(req: Request, res: Response) {
 
 export async function createProduct(req: Request, res: Response) {
   const body = createProductSchema.parse(req.body);
-  const data = await productService.createProduct(body);
+  const data = await productService.createProduct(body as CreateProductDTO);
   res.status(201).json(data);
 }
 

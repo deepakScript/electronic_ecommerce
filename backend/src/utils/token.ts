@@ -19,7 +19,7 @@ export const generateAccessToken = async (userId: string) => {
     audience,
     userId,
     'access', // prm
-    accessExpirationInSec
+    accessExpirationInSec,
   );
 
   return jwtUtil.encode(payload, accessSecret);
