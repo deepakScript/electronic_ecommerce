@@ -36,7 +36,7 @@ export async function findById(id: string) {
   return result[0] || null;
 }
 
-// ➕ CREATE
+//  CREATE
 export async function create(data: ProductEntity) {
   const result = await db
     .insert(products)
@@ -49,7 +49,7 @@ export async function create(data: ProductEntity) {
   return result[0];
 }
 
-// ✏️ UPDATE
+//  UPDATE
 export async function update(id: string, data: Partial<ProductEntity>) {
   const result = await db
     .update(products)
@@ -63,7 +63,7 @@ export async function update(id: string, data: Partial<ProductEntity>) {
   return result[0];
 }
 
-// ❌ DELETE
+//  DELETE
 export async function remove(id: string) {
   return db.delete(products).where(eq(products.id, Number(id)));
 }

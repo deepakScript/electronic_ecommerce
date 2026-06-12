@@ -23,7 +23,7 @@ export async function createProduct(req: Request, res: Response) {
 
 export async function updateProduct(req: Request, res: Response) {
   const body = updateProductSchema.parse(req.body);
-  const data = await productService.updateProduct(req.params.id as string, body);
+  const data = await productService.updateProduct(req.params.id as string, body as Partial<CreateProductDTO>);
   res.json(data);
 }
 
