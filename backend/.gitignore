@@ -9,3 +9,7 @@ drizzle/
 *.log
 coverage/
 *.tsbuildinfo
+.idea/
+docker-compose.yml
+Dockerfile
+docker-compose.dev.yml

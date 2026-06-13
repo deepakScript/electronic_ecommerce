@@ -1,4 +1,5 @@
 // category.service.ts
+import type { CreateCategoryDTO } from './category.interface.js';
 import { findAll, findById, create, update, deleteCategory } from './category.repository.js';
 import { ApiError, ErrorType } from '@/core/ApiError.js';
 
@@ -7,7 +8,7 @@ export const CategoryService = {
     return findAll();
   },
 
-  create: async (data: any) => {
+  create: async (data: CreateCategoryDTO ) => {
     // optional: enforce unique name
     const existing = await findAll();
     if (existing.find((c) => c.name === data.name)) {
@@ -17,7 +18,7 @@ export const CategoryService = {
     return create(data);
   },
 
-  update: async (id: number, data: any) => {
+  update: async (id: number, data: Partial<CreateCategoryDTO>) => {
     const existing = await findById(id);
     if (!existing.length) {
       throw new ApiError(ErrorType.NOT_FOUND, 404, 'Category not found');

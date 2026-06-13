@@ -13,4 +13,5 @@ export const products = pgTable('products', {
     .references(() => categories.id)
     .notNull(),
   createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow(),
 });

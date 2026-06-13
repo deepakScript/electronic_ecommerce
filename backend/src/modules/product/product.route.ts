@@ -12,8 +12,8 @@ import { authorize } from '@/middlewares/role.middleware.js';
 
 const router = Router();
 
-router.get('/', getProducts);
-router.get('/:id', getProductById);
+router.get('/',authMiddleware, getProducts);
+router.get('/:id',authMiddleware, getProductById);
 
 router.post('/', authMiddleware, authorize('admin'), createProduct);
 router.put('/:id', authMiddleware, authorize('admin'), updateProduct);

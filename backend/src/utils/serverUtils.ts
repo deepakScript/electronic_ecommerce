@@ -31,10 +31,12 @@ export const startServer = async (app: Express, port: number | string): Promise<
   }
 };
 
+type ShutdownHandler = () => Promise<void>;
+
 /**
  * Gracefully shuts down the server and database connections
  */
-export const gracefulShutdown = async (signal: string) => {
+export const gracefulShutdown = async (signal: string, handlers: ShutdownHandler[] = []) => {
   if (isShuttingDown) return;
   isShuttingDown = true;
 
@@ -56,6 +58,9 @@ export const gracefulShutdown = async (signal: string) => {
       });
     }
 
+    await Promise.all(handlers.map((handler) => handler()));
+    logger.info('All shutdown handlers executed');
+
     await pool.end();
     logger.info('Database connections closed');
 
@@ -72,17 +77,17 @@ export const gracefulShutdown = async (signal: string) => {
 /**
  * Sets up listeners for process signals and uncaught errors
  */
-export const setupShutdownHandlers = () => {
-  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
-  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+export const setupShutdownHandlers = (handlers: ShutdownHandler[] = []) => {
+  process.on('SIGINT', () => gracefulShutdown('SIGINT', handlers));
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM', handlers));
 
   process.on('uncaughtException', (err) => {
     logger.error('Uncaught Exception:', err);
-    gracefulShutdown('uncaughtException');
+    gracefulShutdown('uncaughtException', handlers);
   });
 
   process.on('unhandledRejection', (reason) => {
     logger.error('Unhandled Rejection:', reason);
-    gracefulShutdown('unhandledRejection');
+    gracefulShutdown('unhandledRejection', handlers);
   });
 };

@@ -32,6 +32,14 @@ export const config = {
     password: env.REDIS_PASSWORD,
     db: env.REDIS_DB,
   },
+  kafka: {
+    brokerUrl: env.KAFKA_BROKER_URL,
+    clientId: env.KAFKA_CLIENT_ID,
+    username: env.KAFKA_USERNAME,
+    password: env.KAFKA_PASSWORD,
+    saslEnabled: env.KAFKA_SASL_ENABLED,
+    groupId: env.KAFKA_GROUP_ID
+  },
 
   log: {
     dir: env.LOG_DIR,

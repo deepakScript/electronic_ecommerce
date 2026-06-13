@@ -1,0 +1,18 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy package files first to cache dependency layers
+COPY package*.json ./
+
+# Install all dependencies (including tsx and typescript)
+RUN npm install
+
+# Copy the rest of your local source code
+COPY . .
+
+# Expose your backend port
+EXPOSE 3000
+
+# Run the development watcher script
+CMD ["npm", "run", "dev"]

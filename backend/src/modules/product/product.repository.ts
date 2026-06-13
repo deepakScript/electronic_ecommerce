@@ -2,7 +2,7 @@
 import { db } from '@/config/dbconnection.js';
 import { products } from '@/schema/product.js';
 import { eq, ilike, and } from 'drizzle-orm';
-import { categories } from '@/schema/category.js';
+import type { ProductEntity } from './product.interface';
 
 // 🔍 GET ALL (with pagination + filtering)
 export async function findAll(query: any) {
@@ -36,21 +36,21 @@ export async function findById(id: string) {
   return result[0] || null;
 }
 
-// ➕ CREATE
-export async function create(data: any) {
+//  CREATE
+export async function create(data: ProductEntity) {
   const result = await db
     .insert(products)
     .values({
       ...data,
-      updatedAt: new Date(),
+      createdAt: new Date(),
     })
     .returning();
 
   return result[0];
 }
 
-// ✏️ UPDATE
-export async function update(id: string, data: any) {
+//  UPDATE
+export async function update(id: string, data: Partial<ProductEntity>) {
   const result = await db
     .update(products)
     .set({
@@ -63,7 +63,7 @@ export async function update(id: string, data: any) {
   return result[0];
 }
 
-// ❌ DELETE
+//  DELETE
 export async function remove(id: string) {
   return db.delete(products).where(eq(products.id, Number(id)));
 }

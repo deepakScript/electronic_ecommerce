@@ -7,6 +7,8 @@ import rateLimit from 'express-rate-limit';
 import { config } from '@/config/config.js';
 import { globalErrorHandler } from '@/utils/errorHandler.js';
 import router from '@/routes/index.js';
+import { healthHandler } from './utils/serverHealth';
+import statusMonitor from 'express-status-monitor'
 
 export const app = express();
 
@@ -37,6 +39,13 @@ app.use(
   })
 );
 
+//status monitor
+app.use(statusMonitor({
+  title: 'E-commerce API Status',
+  path: '/status',
+}));
+
+
 //  Body parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -49,12 +58,9 @@ app.get('/', (req, res) => {
   res.json({ message: 'Welcome to the Electronic E-commerce API' });
 });
 
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok' });
-});
-
+app.get('/health', healthHandler);
 //  Routes
-app.use('/api', router);
+app.use('/api/v1/', router);
 
 //  404 handler
 app.use((req, res) => {
