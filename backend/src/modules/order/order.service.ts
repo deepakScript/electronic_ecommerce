@@ -4,7 +4,6 @@ import {
   updateOrderStatusInDB,
 } from './order.repository';
 import type { OrderItemInsert, OrderStatus } from './order.repository';
-import { sendMessage } from '../../kafka/message.producer';
 import { CustomError } from '../../core/CustomError';
 
 type CreateOrderData = {
@@ -47,10 +46,6 @@ export const createOrder = async (
 
   await createOrderItemsInDB(orderItems);
 
-  await sendMessage('ORDER_CREATED', {
-    ...newOrder,
-    items: orderItems,
-  } satisfies OrderMessage);
 
   return newOrder;
 };
@@ -67,7 +62,7 @@ export const completeOrder = async (orderId: number) => {
     throw new CustomError('Order not found', 404);
   }
 
-  await sendMessage('ORDER_COMPLETED', order);
+  // await sendMessage('ORDER_COMPLETED', order);
 
   return order;
 };
