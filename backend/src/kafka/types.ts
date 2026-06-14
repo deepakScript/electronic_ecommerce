@@ -1,8 +1,11 @@
-export interface BaseEvent<T> {
+export interface EventEnvelope<T> {
   eventId: string;
-  eventType: string;
-  version: string;
-  timestamp: string;
   correlationId: string;
+
+  eventType: string;
+  eventVersion: string;
+
+  occurredAt: string;
+
   payload: T;
 }

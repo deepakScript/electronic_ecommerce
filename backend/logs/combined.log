@@ -112,3 +112,19 @@
 {"level":"info","message":"Redis ready","timestamp":"2026-06-12T03:08:28.918Z"}
 {"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-12T03:08:28.926Z"}
 {"error":"Token Expired","level":"warn","message":"Unauthorized access attempt","timestamp":"2026-06-12T03:34:18.558Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-13T11:47:02.327Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-13T12:39:37.145Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-13T12:39:37.828Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-13T12:39:37.836Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-13T12:39:37.859Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-13T12:39:37.864Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-14T03:36:56.567Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-14T03:36:57.478Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-14T03:36:57.495Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-14T03:36:57.538Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-14T03:36:57.545Z"}
+{"level":"info","message":"Connecting to database...","timestamp":"2026-06-14T03:37:52.271Z"}
+{"level":"info","message":"Database connected successfully","timestamp":"2026-06-14T03:37:52.355Z"}
+{"level":"info","message":"Redis connecting...","timestamp":"2026-06-14T03:37:52.358Z"}
+{"level":"info","message":"Redis ready","timestamp":"2026-06-14T03:37:52.364Z"}
+{"level":"info","message":"Server running at http://localhost:3000","timestamp":"2026-06-14T03:37:52.366Z"}

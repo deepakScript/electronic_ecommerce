@@ -38,6 +38,12 @@ export const logger = createLogger({
     }),
     dailyRotateFile,
   ],
+  exceptionHandlers: [
+    new transports.File({ filename: path.join(logDir, 'exceptions.log') }),
+  ],
+  rejectionHandlers: [
+    new transports.File({ filename: path.join(logDir, 'rejections.log') }),
+  ],
 });
 
 //  Console logging (only in dev)

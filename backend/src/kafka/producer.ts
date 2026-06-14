@@ -1,14 +1,53 @@
-import { kafka } from "./kafka.js";
+import type { Producer } from "kafkajs";
 
-export const producer = kafka.producer({
+import {kafka} from "@/kafka/kafka.js";
+import { logger } from "@/core/logger.js";
 
-  idempotent: false,
+class KafkaProducer {
+  private producer: Producer;
 
-  maxInFlightRequests: 1,
-
-  allowAutoTopicCreation: false,
-
-  retry: {
-    retries: 10
+  constructor() {
+    this.producer = kafka.producer({
+      idempotent: true,
+      maxInFlightRequests: 5,
+      allowAutoTopicCreation: false,
+    });
   }
-});
+
+  async connect(): Promise<void> {
+    await this.producer.connect();
+
+    logger.info("Kafka producer connected");
+  }
+
+  async disconnect(): Promise<void> {
+    await this.producer.disconnect();
+
+    logger.info("Kafka producer disconnected");
+  }
+
+  async publish<T>(
+    topic: string,
+    key: string,
+    event: T
+  ): Promise<void> {
+    await this.producer.send({
+      topic,
+
+      messages: [
+        {
+          key,
+          value: JSON.stringify(event),
+        },
+      ],
+    });
+
+    logger.info("Event published", {
+      topic,
+      key,
+    });
+  }
+}
+
+export const kafkaProducer =
+  new KafkaProducer();
