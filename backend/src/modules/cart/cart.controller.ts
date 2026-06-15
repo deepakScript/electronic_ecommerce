@@ -23,6 +23,8 @@ export const CartController = {
     const userId = req.user.id;
     const itemId = Number(req.params.itemId);
     const { quantity } = req.body;
+    console.log("Cart items:", JSON.stringify(quantity));
+    console.log("User ID:", userId);
 
     const data = await CartService.updateItem(userId, itemId, quantity);
     res.json({ success: true, data });
@@ -33,13 +35,13 @@ export const CartController = {
     const itemId = Number(req.params.itemId);
 
     await CartService.removeItem(userId, itemId);
-    res.status(204).send();
+    res.status(204).json({ success: true });
   }),
 
   clearCart: asyncHandler(async (req: Request, res: Response) => {
     const userId = req.user.id;
 
     await CartService.clearCart(userId);
-    res.status(204).send();
+    res.status(204).json({ success: true });
   })
 };

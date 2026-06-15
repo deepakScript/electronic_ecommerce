@@ -1,7 +1,7 @@
 // cart.repository.ts
 import { db } from "@/config/dbconnection.js";
 import { cart } from "@/schema/cart.js";
-import { eq, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { sql } from "drizzle-orm";
 
 export const CartRepository = {
@@ -21,7 +21,7 @@ export const CartRepository = {
       .onConflictDoUpdate({
         target: [cart.userId, cart.productId],
         set: {
-          quantity: sql`${cart.quantity} + ${quantity}`,
+          quantity: sql`${cart.quantity} + EXCLUDED.quantity`,
         },
       })
       .returning();
@@ -30,7 +30,7 @@ export const CartRepository = {
   updateQuantity: async (itemId: number, quantity: number) => {
     return db
       .update(cart)
-      .set({ quantity})
+      .set({ quantity: sql`${cart.quantity} + ${quantity}` })
       .where(eq(cart.id, itemId))
       .returning();
   },
