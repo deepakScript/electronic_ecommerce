@@ -1,21 +1,29 @@
+// src/kafka/topics.ts
+
 export const TOPICS = {
   ORDER_CREATED: "order.created",
-  ORDER_DLQ: "order.created.dlq",
 
-  PAYMENT_SUCCESS: "payment.success",
-  PAYMENT_FAILED: "payment.failed",
+  INVENTORY_RESERVED:
+    "inventory.reserved",
 
-  INVENTORY_RESERVED: "inventory.reserved",
-  INVENTORY_FAILED: "inventory.failed",
+  INVENTORY_FAILED:
+    "inventory.failed",
 
-  ORDER_COMPLETED: "order.completed",
-  ORDER_CANCELLED: "order.cancelled",
+  PAYMENT_COMPLETED:
+    "payment.completed",
 
-  EMAIL_SEND: "email.send",
+  PAYMENT_FAILED:
+    "payment.failed",
 
-  DLQ: "dead-letter-topic",
-  PRODUCT_UPDATED: "product-updated"
-} as const;
+  ORDER_CONFIRMED:
+    "order.confirmed",
 
-export type KafkaTopic =
-  (typeof TOPICS)[keyof typeof TOPICS];
+  ORDER_CANCELLED:
+    "order.cancelled",
+
+  REFUND_REQUESTED:
+    "refund.requested",
+
+  REFUND_COMPLETED:
+    "refund.completed",
+};

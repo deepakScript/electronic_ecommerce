@@ -1,7 +1,7 @@
 // category.service.ts
 import type { CreateCategoryDTO } from './category.interface.js';
 import { findAll, findById, create, update, deleteCategory } from './category.repository.js';
-import { ApiError, ErrorType } from '@/core/ApiError.js';
+import { ApiError, ErrorType } from '@/utils/ApiError.js';
 
 export const CategoryService = {
   getAll: async () => {

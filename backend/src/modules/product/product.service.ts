@@ -3,7 +3,7 @@ import { redisService } from '@/helpers/redis.service.js';
 import { redis } from '@/config/redis.js';
 import { productKeys } from './product.keys.js';
 import * as repo from './product.repository.js';
-import { logger } from '@/core/logger.js';
+import { logger } from '@/utils/logger.js';
 import type { CreateProductDTO, ProductEntity } from './product.interface.js';
 
 const TTL_LIST = 60;

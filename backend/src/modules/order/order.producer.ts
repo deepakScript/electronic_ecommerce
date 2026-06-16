@@ -1,22 +1,17 @@
-import { kafka } from '../../kafka/kafka';
-
-const producer = kafka.producer();
+import { kafkaProducer } from '../../kafka/producer';
 
 export const connectProducer = async () => {
-  await producer.connect();
+  await kafkaProducer.connect();
 };
 
 export const disconnectProducer = async () => {
-  await producer.disconnect();
+  await kafkaProducer.disconnect();
 };
 
-export const sendOrderMessage = async (topic: string, message: any) => {
-  try {
-    await producer.send({
-      topic,
-      messages: [{ value: JSON.stringify(message) }],
-    });
-  } catch (error) {
-    console.error(`Error sending message to topic ${topic}:`, error);
-  }
+export const sendOrderMessage = async (
+  topic: string,
+  key: string,
+  message: unknown,
+) => {
+  await kafkaProducer.publish(topic, key, message);
 };

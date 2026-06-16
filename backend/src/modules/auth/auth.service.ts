@@ -5,7 +5,7 @@ import { hashPassword, comparePassword } from '@/utils/passwordHash.js';
 import { generateAccessToken, generateRefreshToken } from '@/utils/token.js';
 import jwtUtil from '@/core/JWT.js';
 import { config } from '@/config/config.js';
-import { BadRequestError, BadTokenError } from '@/core/CustomError.js';
+import { BadRequestError, BadTokenError } from '@/utils/CustomError.js';
 import { type User } from '@/schema/user.js';
 
 export const AuthService = {

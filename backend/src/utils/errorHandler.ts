@@ -1,8 +1,8 @@
 import type { Request, Response, NextFunction } from 'express';
-import { ApiError, ErrorType } from '@/core/ApiError.js';
-import { logger } from '@/core/logger.js';
+import { ApiError, ErrorType } from '@/utils/ApiError.js';
+import { logger } from '@/utils/logger.js';
 import { config } from '@/config/config.js';
-import { InternalServerError } from '@/core/CustomError.js';
+import { InternalServerError } from '@/utils/CustomError.js';
 import { ZodError } from 'zod';
 
 export const globalErrorHandler = (err: Error, req: Request, res: Response, next: NextFunction) => {

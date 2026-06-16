@@ -1,6 +1,6 @@
 // cart.service.ts
 import { CartRepository } from "./cart.repository.js";
-import { ApiError, ErrorType } from "@/core/ApiError.js";
+import { ApiError, ErrorType } from "@/utils/ApiError.js";
 
 export const CartService = {
   getCart: async (userId: number) => {

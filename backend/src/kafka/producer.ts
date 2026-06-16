@@ -1,7 +1,7 @@
 import type { Producer } from "kafkajs";
 
 import {kafka} from "@/kafka/kafka.js";
-import { logger } from "@/core/logger.js";
+import { logger } from "@/utils/logger.js";
 
 class KafkaProducer {
   private producer: Producer;

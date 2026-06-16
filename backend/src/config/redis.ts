@@ -1,6 +1,6 @@
 // src/config/redis.ts
 import { createClient } from 'redis';
-import { logger } from '@/core/logger.js';
+import { logger } from '@/utils/logger.js';
 import { config } from '@/config/config.js';
 
 export const redis = createClient({

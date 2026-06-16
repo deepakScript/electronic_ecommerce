@@ -1,4 +1,4 @@
-import { ApiError, ErrorType } from '@/core/ApiError.js';
+import { ApiError, ErrorType } from '@/utils/ApiError.js';
 
 export class BadRequestError extends ApiError {
   constructor(message: string = 'Bad Request') {

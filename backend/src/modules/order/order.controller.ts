@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { asyncHandler } from '../../helpers/asyncHandler';
 import { createOrder } from './order.service';
-import { BadRequestError } from '../../core/CustomError';
+import { BadRequestError } from '../../utils/CustomError';
 
 export const createOrderController = asyncHandler(async (req: Request, res: Response) => {
   const { orderData, items } = req.body;
@@ -13,7 +13,7 @@ export const createOrderController = asyncHandler(async (req: Request, res: Resp
   const newOrder = await createOrder(orderData, items);
 
   res.status(201).json({
-    message: 'Order created and sent for processing',
+    message: 'Order created and published for processing',
     order: newOrder,
   });
 });

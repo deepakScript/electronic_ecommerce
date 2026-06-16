@@ -1,7 +1,7 @@
 import { Server } from 'node:http';
 import type { Express } from 'express';
 
-import { logger } from '@/core/logger.js';
+import { logger } from '@/utils/logger.js';
 import { pool } from '@/config/dbconnection.js';
 import { initRedis } from '@/config/redis.js';
 
