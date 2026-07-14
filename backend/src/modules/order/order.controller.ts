@@ -1,16 +1,12 @@
 import type { Request, Response } from 'express';
-import { asyncHandler } from '../../helpers/asyncHandler';
-import { createOrder } from './order.service';
-import { BadRequestError } from '../../utils/CustomError';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import { create } from './order.service.js';
+import { createOrderSchema } from '../../validation/order.validation.js';
 
-export const createOrderController = asyncHandler(async (req: Request, res: Response) => {
-  const { orderData, items } = req.body;
+export const createOrder = asyncHandler(async (req: Request, res: Response) => {
+  const { items, totalPrice } = createOrderSchema.parse(req.body);
 
-  if (!orderData || !items) {
-    throw new BadRequestError('Invalid order data');
-  }
-
-  const newOrder = await createOrder(orderData, items);
+  const newOrder = await create({ userId: req.user.id, totalPrice }, items);
 
   res.status(201).json({
     message: 'Order created and published for processing',

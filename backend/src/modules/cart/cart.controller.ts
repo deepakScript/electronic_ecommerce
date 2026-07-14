@@ -1,7 +1,7 @@
 // cart.controller.ts
 import type { Request, Response } from "express";
 import { CartService } from "./cart.service.js";
-import { asyncHandler } from "@/helpers/asyncHandler.js";
+import { asyncHandler } from "@/utils/asyncHandler.js";
 
 export const CartController = {
   getCart: asyncHandler(async (req: Request, res: Response) => {

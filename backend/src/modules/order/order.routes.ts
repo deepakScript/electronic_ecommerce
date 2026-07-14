@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { createOrderController } from './order.controller';
-import { authMiddleware } from '../../middlewares/auth';
+import { createOrder } from './order.controller.js';
+import { authMiddleware } from '../../middlewares/auth.js';
 
 const router = Router();
 
-router.post('/', authMiddleware, createOrderController);
+router.post('/', authMiddleware, createOrder);
 
 export default router;

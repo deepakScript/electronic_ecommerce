@@ -29,3 +29,14 @@ redis.on('end', () => logger.warn('Redis disconnected'));
 export const initRedis = async () => {
   await redis.connect();
 };
+
+export const disconnectRedis = async () => {
+  if(redis.isOpen ){
+               try{
+                    await redis.quit();
+                    logger.info("Redis connection closed");
+               }catch(error){
+                    logger.error("Error closing Redis connection: ", error);
+               }
+          }
+}

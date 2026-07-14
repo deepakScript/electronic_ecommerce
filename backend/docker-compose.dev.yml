@@ -1,230 +1,180 @@
-version: '3.8'
-
-networks:
-  electronic_ecommerce:
-    external: true
-    name: electronic_ecommerce
-
 volumes:
-  redis_data:
   neon_data:
+  redis_data:
+
 services:
+  neon-db:
+    image: neondatabase/neon_local:latest
+    container_name: electronic-ecommerce-neon-db
+    restart: unless-stopped
+    ports:
+      - '5433:5432'
+    environment:
+      NEON_API_KEY: ${NEON_API_KEY}
+      NEON_PROJECT_ID: ${NEON_PROJECT_ID}
+    volumes:
+      - neon_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: electronic-ecommerce-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+    container_name: electronic-ecommerce-zookeeper
+    restart: unless-stopped
+    ports:
+      - '2181:2181'
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: electronic-ecommerce-kafka
+    restart: unless-stopped
+    depends_on:
+      - zookeeper
+    ports:
+      - '29092:29092'
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
+      KAFKA_MIN_INSYNC_REPLICAS: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+      KAFKAJS_NO_PARTITIONER_WARNING: 1
+    healthcheck:
+      test: ['CMD-SHELL', 'cub kafka-ready -b localhost:9092 1 20']
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  kafdrop:
+    image: obsidiandynamics/kafdrop:latest
+    container_name: electronic-ecommerce-kafdrop
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - '9000:9000'
+    environment:
+      KAFKA_BROKERCONNECT: kafka:9092
+      JVM_OPTS: '-Xms32M -Xmx128M'
+      SERVER_PORT: 9000
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: electronic-ecommerce-migrate
+    restart: 'no'
+    depends_on:
+      neon-db:
+        condition: service_started
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://neon:npg@neon-db:5432/neondb?sslmode=no-verify&connection_limit=1
+      REDIS_URL: redis://redis:6379
+      KAFKA_BROKER_URL: kafka:9092
+      KAFKA_CLIENT_ID: electronic-ecommerce-backend
+      KAFKA_GROUP_ID: electronic-ecommerce-group
+      KAFKA_SASL_ENABLED: 'false'
+      JWT_ACCESS_SECRET: dev-access-secret
+      JWT_REFRESH_SECRET: dev-refresh-secret
+      LOG_DIR: /app/logs
+    command:
+      - sh
+      - -c
+      - >-
+        node --input-type=module -e "import { Client } from 'pg';
+        const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        const connectionString = process.env.DATABASE_URL;
+        const client = new Client({ connectionString });
+
+        for (let attempt = 1; attempt <= 60; attempt += 1) {
+          try {
+            await client.connect();
+            await client.query('select 1');
+            await client.end();
+            console.log('Neon database is ready');
+            process.exit(0);
+          } catch (error) {
+            console.log('Waiting for Neon database... attempt ' + attempt + '/60');
+            try {
+              await client.end();
+            } catch {
+              // ignore close errors while waiting
+            }
+            await delay(2000);
+          }
+        }
+
+        console.error('Neon database did not become ready in time');
+        process.exit(1);" && npm run db:migrate
 
   web-app:
     build:
       context: .
       dockerfile: Dockerfile.dev
-
-    container_name: node-ecommerce-app
-
-    networks:
-      - electronic_ecommerce
-
+    container_name: electronic-ecommerce-api
+    restart: unless-stopped
+    depends_on:
+      neon-db:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     ports:
-      - "3000:3000"
-    develop:
-      watch:
-        - path: ./src
-          action: rebuild
-          target: ./app/src
-
+      - '3000:3000'
     volumes:
       - .:/app
       - /app/node_modules
-
     environment:
       NODE_ENV: development
       PORT: 3000
-
-      DATABASE_URL: postgres://neon:npg@local-neon-db:5432/neondb?sslmode=no-verify&connection_limit=1
-      REDIS_URL: redis://redis-local:6379
-
-      KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
-
-      KAFKA_USERNAME: admin
-      KAFKA_PASSWORD: admin-secret
-
-    depends_on:
-      - redis
-      - neon-db
-      - zookeeper
-      - kafka1
-      - kafka2
-      - kafka3
-      - kafdrop
-
-    restart: always
-
-  redis:
-    image: redis:latest
-    container_name: redis-local
-
-    networks:
-      - electronic_ecommerce
-
-    ports:
-      - "6379:6379"
-
-    volumes:
-      - redis_data:/data
-
-    restart: always
-
-  neon-db:
-    image: neondatabase/neon_local:latest
-
-    container_name: local-neon-db
-
-    networks:
-      - electronic_ecommerce
-    ports:
-      - "5433:5432"
-
-    environment:
-      NEON_API_KEY: ${NEON_API_KEY}
-      NEON_PROJECT_ID: ${NEON_PROJECT_ID}
-
-    volumes:
-      - neon_data:/var/lib/postgresql/data
-
-    restart: always
-
-  zookeeper:
-    image: confluentinc/cp-zookeeper:7.6.1
-
-    container_name: zookeeper
-    hostname: zookeeper
-
-    networks:
-      - electronic_ecommerce
-
-    ports:
-      - "2181:2181"
-
-    environment:
-      ZOOKEEPER_CLIENT_PORT: 2181
-      ZOOKEEPER_TICK_TIME: 2000
-
-    restart: always
-
-  kafka1:
-    image: confluentinc/cp-kafka:7.6.1
-
-    container_name: kafka1
-    hostname: kafka1
-
-    networks:
-      - electronic_ecommerce
-
-    depends_on:
-      - zookeeper
-
-    ports:
-        - "9092:29092"
-
-    environment:
-      KAFKA_BROKER_ID: 1
-
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKAJS_NO_PARTITIONER_WARNING: 1
-
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
-
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka1:9092,PLAINTEXT_HOST://localhost:9092
-
-      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
-
-    restart: always
-
-  kafka2:
-    image: confluentinc/cp-kafka:7.6.1
-
-    container_name: kafka2
-    hostname: kafka2
-
-    networks:
-      - electronic_ecommerce
-
-    depends_on:
-      - zookeeper
-
-    ports:
-      - "9093:29092"
-
-    environment:
-      KAFKA_BROKER_ID: 2
-
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKAJS_NO_PARTITIONER_WARNING: 1
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
-
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka2:9092,PLAINTEXT_HOST://localhost:9093
-
-      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
-
-    restart: always
-
-  kafka3:
-    image: confluentinc/cp-kafka:7.6.1
-
-    container_name: kafka3
-    hostname: kafka3
-
-    networks:
-      - electronic_ecommerce
-
-    depends_on:
-      - zookeeper
-
-    ports:
-      - "9094:29092"
-
-    environment:
-      KAFKA_BROKER_ID: 3
-
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKAJS_NO_PARTITIONER_WARNING: 1
-
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
-
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka3:9092,PLAINTEXT_HOST://localhost:9094
-
-      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
-
-    restart: always
-
-  kafdrop:
-    image: obsidiandynamics/kafdrop:latest
-
-    container_name: kafdrop
-
-    networks:
-      - electronic_ecommerce
-
-    depends_on:
-      - kafka1
-      - kafka2
-      - kafka3
-
-    ports:
-      - "9000:9000"
-
-    environment:
-      KAFKA_BROKERCONNECT: kafka1:9092,kafka2:9092,kafka3:9092
-      JVM_OPTS: "-Xms32M -Xmx128M"
-      SERVER_PORT: 9000
-
-    restart: always
+      FRONTEND_URL: http://localhost:5173
+      DATABASE_URL: postgres://neon:npg@neon-db:5432/neondb?sslmode=no-verify&connection_limit=1
+      REDIS_URL: redis://redis:6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ''
+      REDIS_DB: 0
+      JWT_ACCESS_SECRET: dev-access-secret
+      JWT_REFRESH_SECRET: dev-refresh-secret
+      JWT_ISSUER: my-app
+      JWT_AUDIENCE: my-app-users
+      JWT_ACCESS_EXPIRATION: 15m
+      JWT_REFRESH_EXPIRATION: 7d
+      KAFKA_BROKER_URL: kafka:9092
+      KAFKA_CLIENT_ID: electronic-ecommerce-backend
+      KAFKA_GROUP_ID: electronic-ecommerce-group
+      KAFKA_SASL_ENABLED: 'false'
+      KAFKA_USERNAME: ''
+      KAFKA_PASSWORD: ''
+      LOG_DIR: /app/logs
 

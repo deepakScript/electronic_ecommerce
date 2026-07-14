@@ -1,16 +1,16 @@
-import {
-  createOrderInDB,
-  createOrderItemsInDB,
-  getOrderById,
-  updateOrderStatusInDB,
-} from './order.repository';
-import type { OrderItemInsert } from './order.repository';
-import { CustomError } from '../../utils/CustomError';
 import { randomUUID } from 'crypto';
-import { TOPICS } from '../../kafka/topics';
-import { sendOrderMessage } from './order.producer';
-import type { OrderCreatedEvent } from '../../events/order/order-created.event';
-import type { OrderCompletedEvent } from '../../events/order/order-completed.event';
+import { eq, inArray } from 'drizzle-orm';
+
+import { db } from '../../config/dbconnection.js';
+import { products } from '../../schema/product.js';
+import { orders } from '../../schema/order.js';
+import { orderItems } from '../../schema/orderItem.js';
+import { Events } from '../../events/events.js';
+import { BadRequestError, CustomError, NotFoundError } from '../../utils/CustomError.js';
+import { insertOutboxEvent } from '../../outbox/outbox.repository.js';
+import type { OrderItemInsert } from './order.repository.js';
+import { getOrderById, updateOrderStatusInDB } from './order.repository.js';
+import type { OrderCreatedEvent, OrderCompletedEvent } from './order.interface.js';
 
 type CreateOrderData = {
   userId: number;
@@ -19,107 +19,207 @@ type CreateOrderData = {
 
 type CreateOrderItemInput = Omit<OrderItemInsert, 'orderId'>;
 
-export const createOrder = async (
+export const create = async (
   orderData: CreateOrderData,
   items: CreateOrderItemInput[],
 ) => {
-  const order = {
-    userId: orderData.userId,
-    totalPrice: orderData.totalPrice,
-    status: 'pending',
-  } as const;
-
-  const newOrder = await createOrderInDB(order);
-  if (!newOrder) {
-    throw new CustomError('Order creation failed', 500);
+  if (!items || items.length === 0) {
+    throw new BadRequestError('At least one item is required in the order');
   }
 
-  const orderItems = items.map((item) => ({
-    orderId: newOrder.id,
-    productId: item.productId,
-    quantity: item.quantity,
-    price: item.price,
-  }));
+  // ------------------------------------------------------------------
+  // 1. Fetch products for validation (before opening the transaction)
+  // ------------------------------------------------------------------
+  const productIds = items.map((item) => item.productId);
+  const dbProducts = await db
+    .select()
+    .from(products)
+    .where(inArray(products.id, productIds));
 
-  await createOrderItemsInDB(orderItems);
+  const productMap = new Map(dbProducts.map((p) => [p.id, p]));
 
-  const orderCreatedEvent: OrderCreatedEvent = {
-    eventId: randomUUID(),
-    // ensure matching literal type for eventType
-    eventType: TOPICS.ORDER_CREATED as unknown as OrderCreatedEvent['eventType'],
-    version: 1,
-    occurredAt: new Date().toISOString(),
-    data: {
-      orderId: String(newOrder.id),
-      customerId: String(orderData.userId),
-      items: orderItems.map((item) => ({
-        productId: String(item.productId),
-        quantity: item.quantity,
-        price: item.price,
-      })),
-      totalAmount: newOrder.totalPrice,
-      currency: 'USD',
-    },
-  };
+  // ------------------------------------------------------------------
+  // 2. Business-rule validation (existence, stock, price, total)
+  // ------------------------------------------------------------------
+  let calculatedTotal = 0;
 
-  await sendOrderMessage(TOPICS.ORDER_CREATED, String(newOrder.id), orderCreatedEvent);
+  for (const item of items) {
+    const product = productMap.get(item.productId);
+
+    if (!product) {
+      throw new NotFoundError(`Product with ID ${item.productId} not found`);
+    }
+
+    if (product.stock === null || product.stock < item.quantity) {
+      throw new BadRequestError(
+        `Insufficient stock for "${product.name}". Available: ${product.stock ?? 0}, Requested: ${item.quantity}`,
+      );
+    }
+
+    if (Math.abs(product.price - item.price) > 0.001) {
+      throw new BadRequestError(
+        `Price mismatch for "${product.name}". Expected: ${product.price}, Got: ${item.price}`,
+      );
+    }
+
+    calculatedTotal += item.price * item.quantity;
+  }
+
+  if (Math.abs(calculatedTotal - orderData.totalPrice) > 0.01) {
+    throw new BadRequestError(
+      `Total price mismatch. Calculated: ${calculatedTotal.toFixed(2)}, Provided: ${orderData.totalPrice.toFixed(2)}`,
+    );
+  }
+
+  // ------------------------------------------------------------------
+  // 3. Single atomic transaction
+  //    A. Deduct stock
+  //    B. Insert order
+  //    C. Insert order items
+  //    D. Write outbox event  ← replaces direct Kafka call
+  // ------------------------------------------------------------------
+  const newOrder = await db.transaction(async (tx) => {
+    // A. Deduct stock
+    for (const item of items) {
+      const product = productMap.get(item.productId)!;
+      const newStock = (product.stock ?? 0) - item.quantity;
+      await tx
+        .update(products)
+        .set({ stock: newStock })
+        .where(eq(products.id, product.id));
+    }
+
+    // B. Insert order
+    const [order] = await tx
+      .insert(orders)
+      .values({
+        userId: orderData.userId,
+        totalPrice: orderData.totalPrice,
+        status: 'pending',
+      })
+      .returning();
+
+    if (!order) {
+      throw new CustomError('Order creation failed', 500);
+    }
+
+    // C. Insert order items
+    const orderItemsData = items.map((item) => ({
+      orderId: order.id,
+      productId: item.productId,
+      quantity: item.quantity,
+      price: item.price,
+    }));
+
+    await tx.insert(orderItems).values(orderItemsData);
+
+    // D. Write outbox event (atomic with the order insert)
+    //    The outbox relay will pick this up and publish to Kafka asynchronously.
+    const eventPayload: OrderCreatedEvent = {
+      eventId: randomUUID(),
+      eventType: Events.ORDER_CREATED,
+      version: 1,
+      occurredAt: new Date().toISOString(),
+      data: {
+        orderId: String(order.id),
+        customerId: String(orderData.userId),
+        items: orderItemsData.map((i) => ({
+          productId: String(i.productId),
+          quantity: i.quantity,
+          price: i.price,
+        })),
+        totalAmount: order.totalPrice,
+        currency: 'USD',
+      },
+    };
+
+    await insertOutboxEvent(tx, {
+      aggregateType: 'Order',
+      aggregateId: String(order.id),
+      eventType: Events.ORDER_CREATED,
+      payload: eventPayload as unknown as Record<string, unknown>,
+    });
+
+    return order;
+  });
 
   return newOrder;
 };
 
-export const handleOrderEvent = async (topic: string, message: unknown) => {
+// ---------------------------------------------------------------------------
+// completeOrder
+// ---------------------------------------------------------------------------
+/**
+ * Marks an order as delivered and writes an `order.completed` outbox event,
+ * both atomically in a single DB transaction.
+ */
+export const completeOrder = async (orderId: number) => {
+  const deliveredAt = new Date().toISOString();
+
+  return await db.transaction(async (tx) => {
+    const [order] = await tx
+      .update(orders)
+      .set({ status: 'delivered' })
+      .where(eq(orders.id, orderId))
+      .returning();
+
+    if (!order) {
+      throw new CustomError('Order not found', 404);
+    }
+
+    const eventPayload: OrderCompletedEvent = {
+      eventId: randomUUID(),
+      eventType: Events.ORDER_COMPLETED,
+      version: 1,
+      occurredAt: deliveredAt,
+      data: {
+        orderId: String(orderId),
+        deliveredAt,
+      },
+    };
+
+    await insertOutboxEvent(tx, {
+      aggregateType: 'Order',
+      aggregateId: String(orderId),
+      eventType: Events.ORDER_COMPLETED,
+      payload: eventPayload as unknown as Record<string, unknown>,
+    });
+
+    return order;
+  });
+};
+
+// ---------------------------------------------------------------------------
+// handleOrderEvent — called by the Kafka consumer
+// ---------------------------------------------------------------------------
+export const handleOrderEvent = async (eventType: string, message: unknown) => {
   if (!message || typeof message !== 'object') {
-    console.warn(`Skipping invalid order event on ${topic}`);
+    console.warn(`[OrderService] Skipping invalid event on "${eventType}"`);
     return;
   }
 
-  if (topic === TOPICS.ORDER_CREATED) {
-    const orderEvent = message as Partial<OrderCreatedEvent>;
-    console.log('Handling order created event:', orderEvent.data);
+  if (eventType === Events.ORDER_CREATED) {
+    const event = message as Partial<OrderCreatedEvent>;
+    console.log('[OrderService] Received order.created event:', event.data);
     return;
   }
 
-  if (topic === TOPICS.ORDER_COMPLETED) {
-    const orderEvent = message as Partial<OrderCompletedEvent>;
-    const orderId = Number(orderEvent.data?.orderId);
+  if (eventType === Events.ORDER_COMPLETED) {
+    const event = message as Partial<OrderCompletedEvent>;
+    const orderId = Number(event.data?.orderId);
 
     if (!Number.isFinite(orderId)) {
-      console.warn('Skipping completed order event without a valid orderId');
+      console.warn('[OrderService] Skipping order.completed event — invalid orderId');
       return;
     }
 
-    const currentOrder = await getOrderById(orderId);
+    const existingOrder = await getOrderById(orderId);
 
-    if (!currentOrder) {
+    if (!existingOrder) {
       throw new CustomError(`Order ${orderId} not found`, 404);
     }
 
     await updateOrderStatusInDB(orderId, 'delivered');
-    console.log('Order completed event handled:', orderId);
+    console.log('[OrderService] Order marked as delivered:', orderId);
   }
-};
-
-export const completeOrder = async (orderId: number) => {
-  const order = await updateOrderStatusInDB(orderId, 'delivered');
-  if (!order) {
-    throw new CustomError('Order not found', 404);
-  }
-
-  const deliveredAt = new Date().toISOString();
-
-  const orderCompletedEvent: OrderCompletedEvent = {
-    eventId: randomUUID(),
-    // ensure matching literal type for eventType
-    eventType: TOPICS.ORDER_COMPLETED as unknown as OrderCompletedEvent['eventType'],
-    version: 1,
-    occurredAt: deliveredAt,
-    data: {
-      orderId: String(orderId),
-      deliveredAt,
-    },
-  };
-
-  await sendOrderMessage(TOPICS.ORDER_COMPLETED, String(orderId), orderCompletedEvent);
-
-  return order;
 };

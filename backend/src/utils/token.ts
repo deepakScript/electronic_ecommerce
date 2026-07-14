@@ -1,5 +1,5 @@
 // utils/token.ts
-import jwtUtil, { JWTPayload } from '@/core/JWT.js'; // your file
+import jwtUtil, { JWTPayload } from '@/utils/JWT.js'; // your file
 import { config } from '@/config/config.js';
 import ms, { type StringValue } from 'ms';
 

@@ -2,7 +2,7 @@
 import { db } from '@/config/dbconnection.js';
 import { users } from '@/schema/user.js';
 import { eq } from 'drizzle-orm';
-import type { UserEntity } from './user.interface';
+import type { UserEntity } from './user.interface.js';
 
 export function findAll() {
   return db.select().from(users);

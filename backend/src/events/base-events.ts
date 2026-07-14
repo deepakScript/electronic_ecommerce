@@ -1,9 +1,19 @@
-// src/shared/events/base-event.ts
+// events/base-event.ts
 
-export interface BaseEvent<T> {
+export interface DomainEvent<T = unknown> {
   eventId: string;
+
   eventType: string;
+
+  aggregateId: string;
+
+  aggregateType: string;
+
   version: number;
-  occurredAt: string;
-  data: T;
+
+  timestamp: string;
+
+  correlationId: string;
+
+  payload: T;
 }

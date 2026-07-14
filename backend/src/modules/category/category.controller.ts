@@ -1,7 +1,7 @@
 // category.controller.ts
 import type { Request, Response } from 'express';
 import { CategoryService } from './category.service.js';
-import { asyncHandler } from '@/helpers/asyncHandler.js';
+import { asyncHandler } from '@/utils/asyncHandler.js';
 import { createCategorySchema, updateCategorySchema } from '@/validation/category.validation.js';
 import type { CreateCategoryDTO } from './category.interface.js';
 

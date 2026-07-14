@@ -1,9 +1,9 @@
-import { db } from '../../config/dbconnection';
-import { orders } from '../../schema/order';
-import { orderItems } from '../../schema/orderItem';
+import { db } from '../../config/dbconnection.js';
+import { orders } from '../../schema/order.js';
+import { orderItems } from '../../schema/orderItem.js';
 import { eq } from 'drizzle-orm';
 
-export type OrderStatus = 'pending' | 'shipped' | 'delivered';
+export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
 
 export type OrderInsert = {
   userId: number;

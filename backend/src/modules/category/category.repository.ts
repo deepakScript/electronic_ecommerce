@@ -2,7 +2,7 @@
 import { db } from "@/config/dbconnection.js";
 import { categories } from "@/schema/category.js";
 import { eq } from "drizzle-orm";
-import type { CategoryEntity } from "./category.interface";
+import type { CategoryEntity } from "./category.interface.js";
 
 export const findAll = async () => {
     return db.select().from(categories);

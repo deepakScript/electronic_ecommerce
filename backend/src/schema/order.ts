@@ -2,7 +2,7 @@ import { pgTable, serial, integer, real, timestamp, pgEnum } from 'drizzle-orm/p
 
 import { users } from './user.js';
 
-export const orderStatusEnum = pgEnum('order_status', ['pending', 'shipped', 'delivered']);
+export const orderStatusEnum = pgEnum('order_status', ['pending', 'processing', 'shipped', 'delivered', 'cancelled']);
 
 export const orders = pgTable('orders', {
   id: serial('id').primaryKey(),

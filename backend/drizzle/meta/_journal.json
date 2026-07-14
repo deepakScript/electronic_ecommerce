@@ -36,6 +36,13 @@
       "when": 1781492410408,
       "tag": "0004_soft_black_widow",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1781674226740,
+      "tag": "0005_striped_falcon",
+      "breakpoints": true
     }
   ]
 }

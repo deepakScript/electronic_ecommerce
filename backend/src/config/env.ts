@@ -33,7 +33,9 @@ const envSchema = z.object({
   KAFKA_CLIENT_ID: z.string().default('my-app-client'),
   KAFKA_USERNAME: z.string().default(''),
   KAFKA_PASSWORD: z.string().default(''),
-  KAFKA_SASL_ENABLED: z.coerce.boolean().default(false),
+  KAFKA_SASL_ENABLED: z
+    .preprocess((v) => v === true || v === 'true' || v === '1', z.boolean())
+    .default(false),
   KAFKA_GROUP_ID: z.string().default('my-app-group'),
 });
 

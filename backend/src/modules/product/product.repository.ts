@@ -2,7 +2,7 @@
 import { db } from '@/config/dbconnection.js';
 import { products } from '@/schema/product.js';
 import { eq, ilike, and } from 'drizzle-orm';
-import type { ProductEntity } from './product.interface';
+import type { ProductEntity } from './product.interface.js';
 
 // 🔍 GET ALL (with pagination + filtering)
 export async function findAll(query: any) {

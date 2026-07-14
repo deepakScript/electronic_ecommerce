@@ -1,5 +1,5 @@
 // src/modules/product/product.service.ts
-import { redisService } from '@/helpers/redis.service.js';
+import { redisService } from '@/utils/redis.service.js';
 import { redis } from '@/config/redis.js';
 import { productKeys } from './product.keys.js';
 import * as repo from './product.repository.js';

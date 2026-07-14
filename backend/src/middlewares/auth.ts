@@ -1,6 +1,6 @@
 // middleware/auth.ts
 import { config } from '@/config/config.js';
-import jwtUtil from '@/core/JWT.js';
+import jwtUtil from '@/utils/JWT.js';
 import { logger } from '@/utils/logger.js';
 import type { Request, Response, NextFunction } from 'express';
 import { findById } from '@/modules/user/user.repository.js'; // Implement this function to fetch user from DB

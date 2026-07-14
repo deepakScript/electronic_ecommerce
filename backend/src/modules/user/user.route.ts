@@ -8,7 +8,7 @@ import {
   updateUser,
   deleteUser,
 } from '@/modules/user/user.controller.js';
-import { asyncHandler } from '@/helpers/asyncHandler.js';
+import { asyncHandler } from '@/utils/asyncHandler.js';
 
 const router = Router();
 
