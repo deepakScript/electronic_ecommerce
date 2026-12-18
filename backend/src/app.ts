@@ -8,7 +8,6 @@ import { config } from '@/config/config.js';
 import { globalErrorHandler } from '@/utils/errorHandler.js';
 import router from '@/routes/index.js';
 import { healthHandler } from './utils/serverHealth.js';
-import statusMonitor from 'express-status-monitor'
 
 export const app = express();
 
@@ -39,11 +38,6 @@ app.use(
   })
 );
 
-//status monitor
-app.use(statusMonitor({
-  title: 'E-commerce API Status',
-  path: '/status',
-}));
 
 
 //  Body parser
