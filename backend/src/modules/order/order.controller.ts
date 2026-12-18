@@ -9,7 +9,7 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
   const newOrder = await create({ userId: req.user.id, totalPrice }, items);
 
   res.status(201).json({
-    message: 'Order created and published for processing',
+    message: 'Order created successfully',
     order: newOrder,
   });
 });

@@ -4,10 +4,6 @@ import type { Express } from 'express';
 import { logger } from '@/utils/logger.js';
 import { pool } from '@/config/dbconnection.js';
 import { initRedis } from '@/config/redis.js';
-import { connectProducer, disconnectProducer } from '@/kafka/producer.js';
-import { outboxRelay } from '@/outbox/outbox.relay.js';
-import { connectInventoryConsumer, disconnectInventoryConsumer } from '@/modules/inventory/inventory.consumer.js';
-import { connectPaymentConsumer, disconnectPaymentConsumer } from '@/modules/payment/payment.consumer.js';
 
 let serverInstance: Server | null = null;
 let isShuttingDown = false;
@@ -23,10 +19,6 @@ export const startServer = async (app: Express, port: number | string): Promise<
     client.release();
     //init redis
     await initRedis();
-    await connectProducer();
-    outboxRelay.start();
-    await connectInventoryConsumer();
-    await connectPaymentConsumer();
 
     serverInstance = app.listen(port, () => {
       logger.info(`Server running at http://localhost:${port}`);
@@ -66,14 +58,8 @@ export const gracefulShutdown = async (signal: string, handlers: ShutdownHandler
       });
     }
 
-    outboxRelay.stop();
-
     await Promise.all(handlers.map((handler) => handler()));
     logger.info('All shutdown handlers executed');
-
-    await disconnectPaymentConsumer();
-    await disconnectInventoryConsumer();
-    await disconnectProducer();
 
     await pool.end();
     logger.info('Database connections closed');

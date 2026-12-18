@@ -1,11 +1,8 @@
-import { randomUUID } from 'crypto';
 import { eq } from 'drizzle-orm';
 
 import { db } from '../../config/dbconnection.js';
 import { payments } from '../../schema/payment.js';
 import { orders } from '../../schema/order.js';
-import { Events } from '../../events/events.js';
-import { insertOutboxEvent } from '../../outbox/outbox.repository.js';
 import { CustomError, BadRequestError } from '../../utils/CustomError.js';
 import { logger } from '../../utils/logger.js';
 
@@ -13,13 +10,12 @@ import { logger } from '../../utils/logger.js';
 // initiatePayment
 // ---------------------------------------------------------------------------
 /**
- * Called when POST /payments is hit OR when `inventory.reserved` is consumed.
+ * Called when POST /payments is hit.
  *
  * Atomically (inside a DB transaction):
  *   1. Validates the order is in 'processing' state.
  *   2. Guards against duplicate payments (idempotent — skips if already initiated).
  *   3. Creates the `payments` record with status 'pending'.
- *   4. Writes `payment.created` outbox event for the payment gateway to pick up.
  */
 export const initiatePayment = async (
   orderId: number,
@@ -69,26 +65,6 @@ export const initiatePayment = async (
     if (!payment) {
       throw new CustomError('Payment creation failed', 500);
     }
-
-    // 4. Outbox: payment.created (picked up by the outbox relay → Kafka → payment gateway)
-    await insertOutboxEvent(tx, {
-      aggregateType: 'Payment',
-      aggregateId: String(payment.id),
-      eventType: Events.PAYMENT_CREATED,
-      payload: {
-        eventId: randomUUID(),
-        eventType: Events.PAYMENT_CREATED,
-        version: 1,
-        occurredAt: new Date().toISOString(),
-        data: {
-          paymentId: String(payment.id),
-          orderId: String(orderId),
-          amount,
-          currency,
-          status: 'pending',
-        },
-      },
-    });
 
     logger.info(`[PaymentService] Payment ${payment.id} initiated for order ${orderId} (${currency} ${amount})`);
   });

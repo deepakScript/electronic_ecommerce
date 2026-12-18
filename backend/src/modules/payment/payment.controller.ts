@@ -14,8 +14,7 @@ const initiatePaymentSchema = z.object({
  *
  * Body: { orderId, amount, currency? }
  *
- * Creates a payment record in 'pending' state and emits `payment.created`
- * via the outbox so an external payment gateway consumer can pick it up.
+ * Creates a payment record in 'pending' state.
  *
  * Idempotent — calling it twice for the same orderId is a no-op.
  */
@@ -25,7 +24,7 @@ export const createPayment = asyncHandler(async (req: Request, res: Response) =>
   await initiatePayment(body.orderId, body.amount, body.currency);
 
   res.status(201).json({
-    message: 'Payment initiated successfully. Payment event queued for processing.',
+    message: 'Payment initiated successfully.',
     orderId: body.orderId,
   });
 });

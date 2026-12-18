@@ -1,11 +1,8 @@
-import { randomUUID } from 'crypto';
 import { eq, inArray } from 'drizzle-orm';
 
 import { db } from '../../config/dbconnection.js';
 import { products } from '../../schema/product.js';
 import { orders } from '../../schema/order.js';
-import { Events } from '../../events/events.js';
-import { insertOutboxEvent } from '../../outbox/outbox.repository.js';
 import { logger } from '../../utils/logger.js';
 
 export type ReserveStockItem = {
@@ -18,25 +15,19 @@ export type ReserveStockItem = {
 // reserveStock
 // ---------------------------------------------------------------------------
 /**
- * Called when POST /inventory/reserve is hit OR when `order.created` event
- * is consumed.
+ * Called when POST /inventory/reserve is hit.
  *
  * Atomically:
  *   1. Locks the product rows (FOR UPDATE) to prevent concurrent over-selling.
  *   2. Validates stock availability.
  *   3. Deducts stock.
  *   4. Updates order status → 'processing'.
- *   5. Writes `inventory.reserved` outbox event.
  *
- * On failure → compensating transaction: marks order 'cancelled' and writes
- * `order.cancelled` outbox event so downstream services can react.
+ * On failure → compensating transaction: marks order 'cancelled'.
  */
 export const reserveStock = async (
   orderId: number,
   items: ReserveStockItem[],
-  customerId: string,
-  totalAmount: number,
-  currency = 'USD',
 ): Promise<void> => {
   try {
     await db.transaction(async (tx) => {
@@ -79,59 +70,17 @@ export const reserveStock = async (
         .set({ status: 'processing' })
         .where(eq(orders.id, orderId));
 
-      // Outbox: inventory.reserved
-      await insertOutboxEvent(tx, {
-        aggregateType: 'Inventory',
-        aggregateId: String(orderId),
-        eventType: Events.INVENTORY_RESERVED,
-        payload: {
-          eventId: randomUUID(),
-          eventType: Events.INVENTORY_RESERVED,
-          version: 1,
-          occurredAt: new Date().toISOString(),
-          data: {
-            orderId: String(orderId),
-            customerId,
-            items: items.map((i) => ({
-              productId: String(i.productId),
-              quantity: i.quantity,
-              price: i.price,
-            })),
-            totalAmount,
-            currency,
-          },
-        },
-      });
-
       logger.info(`[InventoryService] Stock reserved for order ${orderId}`);
     });
   } catch (err) {
     logger.error(`[InventoryService] Stock reservation failed for order ${orderId}`, { error: err });
 
     // Compensating transaction: cancel the order
-    await db.transaction(async (tx) => {
-      await tx
-        .update(orders)
-        .set({ status: 'cancelled' })
-        .where(eq(orders.id, orderId));
+    await db
+      .update(orders)
+      .set({ status: 'cancelled' })
+      .where(eq(orders.id, orderId));
 
-      await insertOutboxEvent(tx, {
-        aggregateType: 'Order',
-        aggregateId: String(orderId),
-        eventType: Events.ORDER_CANCELLED,
-        payload: {
-          eventId: randomUUID(),
-          eventType: Events.ORDER_CANCELLED,
-          version: 1,
-          occurredAt: new Date().toISOString(),
-          data: {
-            orderId: String(orderId),
-            reason: err instanceof Error ? err.message : 'Stock reservation failed',
-          },
-        },
-      });
-    });
-
-    throw err; // Re-throw so the caller (controller / consumer) knows it failed
+    throw err; // Re-throw so the caller knows it failed
   }
 };

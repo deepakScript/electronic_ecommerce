@@ -19,7 +19,6 @@ export interface HealthResponse {
   checks: {
     server: 'ok'
     database?: 'ok' | 'error'
-    kafka?: 'ok' | 'error'
   }
 }
 
@@ -30,16 +29,6 @@ async function checkDatabase(): Promise<'ok' | 'error'> {
   try {
     // Example:
     // await db.query('SELECT 1')
-    return 'ok'
-  } catch {
-    return 'error'
-  }
-}
-
-async function checkKafka(): Promise<'ok' | 'error'> {
-  try {
-    // Example:
-    // await producer.describeCluster()
     return 'ok'
   } catch {
     return 'error'
@@ -67,12 +56,9 @@ export async function healthHandler(req: Request, res: Response) {
 
   let status: HealthStatus = 'healthy'
 
-  const [database, kafka] = await Promise.all([
-    checkDatabase(),
-    checkKafka(),
-  ])
+  const database = await checkDatabase()
 
-  if (database === 'error' || kafka === 'error') {
+  if (database === 'error') {
     status = 'degraded'
   }
 
@@ -86,7 +72,6 @@ export async function healthHandler(req: Request, res: Response) {
     checks: {
       server: 'ok',
       database,
-      kafka,
     },
   }
 

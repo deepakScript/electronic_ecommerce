@@ -28,15 +28,6 @@ const envSchema = z.object({
   REDIS_URL: z.string().default('redis://redis-local:6379'),
 
   LOG_DIR: z.string().default('./logs'),
-
-  KAFKA_BROKER_URL: z.string().default('localhost:9092'),
-  KAFKA_CLIENT_ID: z.string().default('my-app-client'),
-  KAFKA_USERNAME: z.string().default(''),
-  KAFKA_PASSWORD: z.string().default(''),
-  KAFKA_SASL_ENABLED: z
-    .preprocess((v) => v === true || v === 'true' || v === '1', z.boolean())
-    .default(false),
-  KAFKA_GROUP_ID: z.string().default('my-app-group'),
 });
 
 /**
